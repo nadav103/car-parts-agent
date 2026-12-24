@@ -1,0 +1,25 @@
+{
+  "_comment": "Changing model = editing this file only. Both models use the same GROQ_API_KEY. Llama 3.3 70B was removed: in our runs it often failed to find results (400 tool_use_failed). Model names checked on console.groq.com on 2026-12-22 (both in Groq's production list).",
+  "providers": {
+    "groq": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_key_env": "GROQ_API_KEY"
+    },
+    "openrouter": {
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_key_env": "OPENROUTER_API_KEY"
+    }
+  },
+  "models": [
+    {
+      "label": "Groq - GPT-OSS 20B",
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "label": "Groq - GPT-OSS 120B",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b"
+    }
+  ]
+}

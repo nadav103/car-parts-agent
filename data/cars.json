@@ -1,0 +1,1154 @@
+[
+ {
+  "make_en": "Toyota",
+  "make_he": "טויוטה",
+  "make_aliases": [
+   "toyota",
+   "טויוטה",
+   "טויוטא"
+  ],
+  "models": [
+   {
+    "model_en": "Corolla",
+    "model_he": "קורולה",
+    "aliases": [
+     "corolla",
+     "קורולה"
+    ]
+   },
+   {
+    "model_en": "Yaris",
+    "model_he": "יאריס",
+    "aliases": [
+     "yaris",
+     "יאריס"
+    ]
+   },
+   {
+    "model_en": "RAV4",
+    "model_he": "ראב 4",
+    "aliases": [
+     "rav4",
+     "ראב 4",
+     "ראב4",
+     "רב 4"
+    ]
+   },
+   {
+    "model_en": "Camry",
+    "model_he": "קאמרי",
+    "aliases": [
+     "camry",
+     "קאמרי",
+     "קמרי"
+    ]
+   },
+   {
+    "model_en": "C-HR",
+    "model_he": "סי אייץ' אר",
+    "aliases": [
+     "c-hr",
+     "סי אייץ' אר"
+    ]
+   },
+   {
+    "model_en": "Auris",
+    "model_he": "אוריס",
+    "aliases": [
+     "auris",
+     "אוריס"
+    ]
+   },
+   {
+    "model_en": "Prius",
+    "model_he": "פריוס",
+    "aliases": [
+     "prius",
+     "פריוס"
+    ]
+   },
+   {
+    "model_en": "Aygo",
+    "model_he": "אייגו",
+    "aliases": [
+     "aygo",
+     "אייגו"
+    ]
+   },
+   {
+    "model_en": "Hilux",
+    "model_he": "היילקס",
+    "aliases": [
+     "hilux",
+     "היילקס"
+    ]
+   },
+   {
+    "model_en": "Land Cruiser",
+    "model_he": "לנד קרוזר",
+    "aliases": [
+     "land cruiser",
+     "לנד קרוזר"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Hyundai",
+  "make_he": "יונדאי",
+  "make_aliases": [
+   "hyundai",
+   "יונדאי",
+   "יונדאיי"
+  ],
+  "models": [
+   {
+    "model_en": "i10",
+    "model_he": "i10",
+    "aliases": [
+     "i10",
+     "i10",
+     "איי 10"
+    ]
+   },
+   {
+    "model_en": "i20",
+    "model_he": "i20",
+    "aliases": [
+     "i20",
+     "i20",
+     "איי 20"
+    ]
+   },
+   {
+    "model_en": "i25",
+    "model_he": "i25",
+    "aliases": [
+     "i25",
+     "i25"
+    ]
+   },
+   {
+    "model_en": "i30",
+    "model_he": "i30",
+    "aliases": [
+     "i30",
+     "i30",
+     "איי 30"
+    ]
+   },
+   {
+    "model_en": "Accent",
+    "model_he": "אקסנט",
+    "aliases": [
+     "accent",
+     "אקסנט"
+    ]
+   },
+   {
+    "model_en": "Elantra",
+    "model_he": "אלנטרה",
+    "aliases": [
+     "elantra",
+     "אלנטרה"
+    ]
+   },
+   {
+    "model_en": "Tucson",
+    "model_he": "טוסון",
+    "aliases": [
+     "tucson",
+     "טוסון"
+    ]
+   },
+   {
+    "model_en": "Kona",
+    "model_he": "קונה",
+    "aliases": [
+     "kona",
+     "קונה"
+    ]
+   },
+   {
+    "model_en": "Ioniq",
+    "model_he": "איוניק",
+    "aliases": [
+     "ioniq",
+     "איוניק"
+    ]
+   },
+   {
+    "model_en": "Getz",
+    "model_he": "גטס",
+    "aliases": [
+     "getz",
+     "גטס"
+    ]
+   },
+   {
+    "model_en": "Santa Fe",
+    "model_he": "סנטה פה",
+    "aliases": [
+     "santa fe",
+     "סנטה פה"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Kia",
+  "make_he": "קיה",
+  "make_aliases": [
+   "kia",
+   "קיה",
+   "קיא"
+  ],
+  "models": [
+   {
+    "model_en": "Picanto",
+    "model_he": "פיקנטו",
+    "aliases": [
+     "picanto",
+     "פיקנטו"
+    ]
+   },
+   {
+    "model_en": "Rio",
+    "model_he": "ריו",
+    "aliases": [
+     "rio",
+     "ריו"
+    ]
+   },
+   {
+    "model_en": "Ceed",
+    "model_he": "סיד",
+    "aliases": [
+     "ceed",
+     "סיד"
+    ]
+   },
+   {
+    "model_en": "Sportage",
+    "model_he": "ספורטאז'",
+    "aliases": [
+     "sportage",
+     "ספורטאז'",
+     "ספורטאז"
+    ]
+   },
+   {
+    "model_en": "Niro",
+    "model_he": "נירו",
+    "aliases": [
+     "niro",
+     "נירו"
+    ]
+   },
+   {
+    "model_en": "Sorento",
+    "model_he": "סורנטו",
+    "aliases": [
+     "sorento",
+     "סורנטו"
+    ]
+   },
+   {
+    "model_en": "Stonic",
+    "model_he": "סטוניק",
+    "aliases": [
+     "stonic",
+     "סטוניק"
+    ]
+   },
+   {
+    "model_en": "Forte",
+    "model_he": "פורטה",
+    "aliases": [
+     "forte",
+     "פורטה"
+    ]
+   },
+   {
+    "model_en": "Soul",
+    "model_he": "סול",
+    "aliases": [
+     "soul",
+     "סול"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Mazda",
+  "make_he": "מאזדה",
+  "make_aliases": [
+   "mazda",
+   "מאזדה",
+   "מזדה"
+  ],
+  "models": [
+   {
+    "model_en": "2",
+    "model_he": "2",
+    "aliases": [
+     "2",
+     "2"
+    ]
+   },
+   {
+    "model_en": "3",
+    "model_he": "3",
+    "aliases": [
+     "3",
+     "3"
+    ]
+   },
+   {
+    "model_en": "6",
+    "model_he": "6",
+    "aliases": [
+     "6",
+     "6"
+    ]
+   },
+   {
+    "model_en": "CX-3",
+    "model_he": "cx3",
+    "aliases": [
+     "cx-3",
+     "cx3",
+     "cx-3"
+    ]
+   },
+   {
+    "model_en": "CX-5",
+    "model_he": "cx5",
+    "aliases": [
+     "cx-5",
+     "cx5",
+     "cx-5"
+    ]
+   },
+   {
+    "model_en": "CX-30",
+    "model_he": "cx30",
+    "aliases": [
+     "cx-30",
+     "cx30",
+     "cx-30"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Suzuki",
+  "make_he": "סוזוקי",
+  "make_aliases": [
+   "suzuki",
+   "סוזוקי"
+  ],
+  "models": [
+   {
+    "model_en": "Swift",
+    "model_he": "סוויפט",
+    "aliases": [
+     "swift",
+     "סוויפט",
+     "סויפט"
+    ]
+   },
+   {
+    "model_en": "Baleno",
+    "model_he": "בלנו",
+    "aliases": [
+     "baleno",
+     "בלנו"
+    ]
+   },
+   {
+    "model_en": "Vitara",
+    "model_he": "ויטרה",
+    "aliases": [
+     "vitara",
+     "ויטרה"
+    ]
+   },
+   {
+    "model_en": "SX4",
+    "model_he": "sx4",
+    "aliases": [
+     "sx4",
+     "sx4"
+    ]
+   },
+   {
+    "model_en": "Celerio",
+    "model_he": "סלריו",
+    "aliases": [
+     "celerio",
+     "סלריו"
+    ]
+   },
+   {
+    "model_en": "Alto",
+    "model_he": "אלטו",
+    "aliases": [
+     "alto",
+     "אלטו"
+    ]
+   },
+   {
+    "model_en": "Jimny",
+    "model_he": "ג'ימני",
+    "aliases": [
+     "jimny",
+     "ג'ימני"
+    ]
+   },
+   {
+    "model_en": "Ignis",
+    "model_he": "איגניס",
+    "aliases": [
+     "ignis",
+     "איגניס"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Skoda",
+  "make_he": "סקודה",
+  "make_aliases": [
+   "skoda",
+   "סקודה"
+  ],
+  "models": [
+   {
+    "model_en": "Octavia",
+    "model_he": "אוקטביה",
+    "aliases": [
+     "octavia",
+     "אוקטביה",
+     "אוקטבייה"
+    ]
+   },
+   {
+    "model_en": "Fabia",
+    "model_he": "פביה",
+    "aliases": [
+     "fabia",
+     "פביה"
+    ]
+   },
+   {
+    "model_en": "Superb",
+    "model_he": "סופרב",
+    "aliases": [
+     "superb",
+     "סופרב"
+    ]
+   },
+   {
+    "model_en": "Karoq",
+    "model_he": "קארוק",
+    "aliases": [
+     "karoq",
+     "קארוק"
+    ]
+   },
+   {
+    "model_en": "Kodiaq",
+    "model_he": "קודיאק",
+    "aliases": [
+     "kodiaq",
+     "קודיאק"
+    ]
+   },
+   {
+    "model_en": "Rapid",
+    "model_he": "ראפיד",
+    "aliases": [
+     "rapid",
+     "ראפיד"
+    ]
+   },
+   {
+    "model_en": "Kamiq",
+    "model_he": "קאמיק",
+    "aliases": [
+     "kamiq",
+     "קאמיק"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Volkswagen",
+  "make_he": "פולקסווגן",
+  "make_aliases": [
+   "volkswagen",
+   "פולקסווגן",
+   "פולקסוואגן"
+  ],
+  "models": [
+   {
+    "model_en": "Golf",
+    "model_he": "גולף",
+    "aliases": [
+     "golf",
+     "גולף"
+    ]
+   },
+   {
+    "model_en": "Polo",
+    "model_he": "פולו",
+    "aliases": [
+     "polo",
+     "פולו"
+    ]
+   },
+   {
+    "model_en": "Passat",
+    "model_he": "פאסאט",
+    "aliases": [
+     "passat",
+     "פאסאט"
+    ]
+   },
+   {
+    "model_en": "Tiguan",
+    "model_he": "טיגואן",
+    "aliases": [
+     "tiguan",
+     "טיגואן"
+    ]
+   },
+   {
+    "model_en": "Jetta",
+    "model_he": "ג'טה",
+    "aliases": [
+     "jetta",
+     "ג'טה"
+    ]
+   },
+   {
+    "model_en": "T-Roc",
+    "model_he": "טי רוק",
+    "aliases": [
+     "t-roc",
+     "טי רוק"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Mitsubishi",
+  "make_he": "מיצובישי",
+  "make_aliases": [
+   "mitsubishi",
+   "מיצובישי"
+  ],
+  "models": [
+   {
+    "model_en": "Lancer",
+    "model_he": "לנסר",
+    "aliases": [
+     "lancer",
+     "לנסר"
+    ]
+   },
+   {
+    "model_en": "Outlander",
+    "model_he": "אאוטלנדר",
+    "aliases": [
+     "outlander",
+     "אאוטלנדר",
+     "אוטלנדר"
+    ]
+   },
+   {
+    "model_en": "ASX",
+    "model_he": "asx",
+    "aliases": [
+     "asx",
+     "asx"
+    ]
+   },
+   {
+    "model_en": "Attrage",
+    "model_he": "אטראז'",
+    "aliases": [
+     "attrage",
+     "אטראז'",
+     "אטרז'"
+    ]
+   },
+   {
+    "model_en": "Space Star",
+    "model_he": "ספייס סטאר",
+    "aliases": [
+     "space star",
+     "ספייס סטאר"
+    ]
+   },
+   {
+    "model_en": "Eclipse Cross",
+    "model_he": "אקליפס קרוס",
+    "aliases": [
+     "eclipse cross",
+     "אקליפס קרוס"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Nissan",
+  "make_he": "ניסאן",
+  "make_aliases": [
+   "nissan",
+   "ניסאן",
+   "ניסן"
+  ],
+  "models": [
+   {
+    "model_en": "Micra",
+    "model_he": "מיקרה",
+    "aliases": [
+     "micra",
+     "מיקרה"
+    ]
+   },
+   {
+    "model_en": "Qashqai",
+    "model_he": "קשקאי",
+    "aliases": [
+     "qashqai",
+     "קשקאי"
+    ]
+   },
+   {
+    "model_en": "Juke",
+    "model_he": "ג'וק",
+    "aliases": [
+     "juke",
+     "ג'וק"
+    ]
+   },
+   {
+    "model_en": "Note",
+    "model_he": "נוט",
+    "aliases": [
+     "note",
+     "נוט"
+    ]
+   },
+   {
+    "model_en": "Sentra",
+    "model_he": "סנטרה",
+    "aliases": [
+     "sentra",
+     "סנטרה"
+    ]
+   },
+   {
+    "model_en": "X-Trail",
+    "model_he": "אקס טרייל",
+    "aliases": [
+     "x-trail",
+     "אקס טרייל"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Honda",
+  "make_he": "הונדה",
+  "make_aliases": [
+   "honda",
+   "הונדה"
+  ],
+  "models": [
+   {
+    "model_en": "Civic",
+    "model_he": "סיוויק",
+    "aliases": [
+     "civic",
+     "סיוויק",
+     "סיביק"
+    ]
+   },
+   {
+    "model_en": "Jazz",
+    "model_he": "ג'אז",
+    "aliases": [
+     "jazz",
+     "ג'אז"
+    ]
+   },
+   {
+    "model_en": "CR-V",
+    "model_he": "cr-v",
+    "aliases": [
+     "cr-v",
+     "cr-v",
+     "crv"
+    ]
+   },
+   {
+    "model_en": "HR-V",
+    "model_he": "hr-v",
+    "aliases": [
+     "hr-v",
+     "hr-v",
+     "hrv"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Chevrolet",
+  "make_he": "שברולט",
+  "make_aliases": [
+   "chevrolet",
+   "שברולט"
+  ],
+  "models": [
+   {
+    "model_en": "Spark",
+    "model_he": "ספארק",
+    "aliases": [
+     "spark",
+     "ספארק"
+    ]
+   },
+   {
+    "model_en": "Cruze",
+    "model_he": "קרוז",
+    "aliases": [
+     "cruze",
+     "קרוז"
+    ]
+   },
+   {
+    "model_en": "Aveo",
+    "model_he": "אוואו",
+    "aliases": [
+     "aveo",
+     "אוואו"
+    ]
+   },
+   {
+    "model_en": "Trax",
+    "model_he": "טראקס",
+    "aliases": [
+     "trax",
+     "טראקס"
+    ]
+   },
+   {
+    "model_en": "Malibu",
+    "model_he": "מליבו",
+    "aliases": [
+     "malibu",
+     "מליבו",
+     "מאליבו"
+    ]
+   },
+   {
+    "model_en": "Captiva",
+    "model_he": "קפטיבה",
+    "aliases": [
+     "captiva",
+     "קפטיבה"
+    ]
+   },
+   {
+    "model_en": "Sonic",
+    "model_he": "סוניק",
+    "aliases": [
+     "sonic",
+     "סוניק"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Ford",
+  "make_he": "פורד",
+  "make_aliases": [
+   "ford",
+   "פורד"
+  ],
+  "models": [
+   {
+    "model_en": "Focus",
+    "model_he": "פוקוס",
+    "aliases": [
+     "focus",
+     "פוקוס"
+    ]
+   },
+   {
+    "model_en": "Fiesta",
+    "model_he": "פיאסטה",
+    "aliases": [
+     "fiesta",
+     "פיאסטה"
+    ]
+   },
+   {
+    "model_en": "Kuga",
+    "model_he": "קוגה",
+    "aliases": [
+     "kuga",
+     "קוגה"
+    ]
+   },
+   {
+    "model_en": "Mondeo",
+    "model_he": "מונדאו",
+    "aliases": [
+     "mondeo",
+     "מונדאו"
+    ]
+   },
+   {
+    "model_en": "Transit",
+    "model_he": "טרנזיט",
+    "aliases": [
+     "transit",
+     "טרנזיט"
+    ]
+   },
+   {
+    "model_en": "Fusion",
+    "model_he": "פיוז'ן",
+    "aliases": [
+     "fusion",
+     "פיוז'ן",
+     "פיוזן"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Renault",
+  "make_he": "רנו",
+  "make_aliases": [
+   "renault",
+   "רנו"
+  ],
+  "models": [
+   {
+    "model_en": "Clio",
+    "model_he": "קליאו",
+    "aliases": [
+     "clio",
+     "קליאו"
+    ]
+   },
+   {
+    "model_en": "Megane",
+    "model_he": "מגאן",
+    "aliases": [
+     "megane",
+     "מגאן"
+    ]
+   },
+   {
+    "model_en": "Captur",
+    "model_he": "קפצ'ור",
+    "aliases": [
+     "captur",
+     "קפצ'ור",
+     "קפצור"
+    ]
+   },
+   {
+    "model_en": "Kadjar",
+    "model_he": "קדג'ר",
+    "aliases": [
+     "kadjar",
+     "קדג'ר"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Dacia",
+  "make_he": "דאצ'יה",
+  "make_aliases": [
+   "dacia",
+   "דאצ'יה",
+   "דאציה"
+  ],
+  "models": [
+   {
+    "model_en": "Sandero",
+    "model_he": "סנדרו",
+    "aliases": [
+     "sandero",
+     "סנדרו"
+    ]
+   },
+   {
+    "model_en": "Duster",
+    "model_he": "דאסטר",
+    "aliases": [
+     "duster",
+     "דאסטר"
+    ]
+   },
+   {
+    "model_en": "Logan",
+    "model_he": "לוגאן",
+    "aliases": [
+     "logan",
+     "לוגאן"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Peugeot",
+  "make_he": "פיג'ו",
+  "make_aliases": [
+   "peugeot",
+   "פיג'ו",
+   "פיג׳ו",
+   "פיגו"
+  ],
+  "models": [
+   {
+    "model_en": "208",
+    "model_he": "208",
+    "aliases": [
+     "208",
+     "208"
+    ]
+   },
+   {
+    "model_en": "2008",
+    "model_he": "2008",
+    "aliases": [
+     "2008",
+     "2008"
+    ]
+   },
+   {
+    "model_en": "308",
+    "model_he": "308",
+    "aliases": [
+     "308",
+     "308"
+    ]
+   },
+   {
+    "model_en": "3008",
+    "model_he": "3008",
+    "aliases": [
+     "3008",
+     "3008"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Citroen",
+  "make_he": "סיטרואן",
+  "make_aliases": [
+   "citroen",
+   "סיטרואן"
+  ],
+  "models": [
+   {
+    "model_en": "C3",
+    "model_he": "c3",
+    "aliases": [
+     "c3",
+     "c3"
+    ]
+   },
+   {
+    "model_en": "C4",
+    "model_he": "c4",
+    "aliases": [
+     "c4",
+     "c4"
+    ]
+   },
+   {
+    "model_en": "Berlingo",
+    "model_he": "ברלינגו",
+    "aliases": [
+     "berlingo",
+     "ברלינגו"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Seat",
+  "make_he": "סיאט",
+  "make_aliases": [
+   "seat",
+   "סיאט"
+  ],
+  "models": [
+   {
+    "model_en": "Ibiza",
+    "model_he": "איביזה",
+    "aliases": [
+     "ibiza",
+     "איביזה"
+    ]
+   },
+   {
+    "model_en": "Leon",
+    "model_he": "לאון",
+    "aliases": [
+     "leon",
+     "לאון"
+    ]
+   },
+   {
+    "model_en": "Arona",
+    "model_he": "ארונה",
+    "aliases": [
+     "arona",
+     "ארונה"
+    ]
+   },
+   {
+    "model_en": "Ateca",
+    "model_he": "אטקה",
+    "aliases": [
+     "ateca",
+     "אטקה"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Subaru",
+  "make_he": "סובארו",
+  "make_aliases": [
+   "subaru",
+   "סובארו"
+  ],
+  "models": [
+   {
+    "model_en": "Impreza",
+    "model_he": "אימפרזה",
+    "aliases": [
+     "impreza",
+     "אימפרזה"
+    ]
+   },
+   {
+    "model_en": "Forester",
+    "model_he": "פורסטר",
+    "aliases": [
+     "forester",
+     "פורסטר"
+    ]
+   },
+   {
+    "model_en": "XV",
+    "model_he": "xv",
+    "aliases": [
+     "xv",
+     "xv"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Opel",
+  "make_he": "אופל",
+  "make_aliases": [
+   "opel",
+   "אופל"
+  ],
+  "models": [
+   {
+    "model_en": "Corsa",
+    "model_he": "קורסה",
+    "aliases": [
+     "corsa",
+     "קורסה"
+    ]
+   },
+   {
+    "model_en": "Astra",
+    "model_he": "אסטרה",
+    "aliases": [
+     "astra",
+     "אסטרה"
+    ]
+   },
+   {
+    "model_en": "Mokka",
+    "model_he": "מוקה",
+    "aliases": [
+     "mokka",
+     "מוקה"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "Tesla",
+  "make_he": "טסלה",
+  "make_aliases": [
+   "tesla",
+   "טסלה"
+  ],
+  "models": [
+   {
+    "model_en": "Model 3",
+    "model_he": "מודל 3",
+    "aliases": [
+     "model 3",
+     "מודל 3"
+    ]
+   },
+   {
+    "model_en": "Model Y",
+    "model_he": "מודל y",
+    "aliases": [
+     "model y",
+     "מודל y",
+     "מודל וואי"
+    ]
+   }
+  ]
+ },
+ {
+  "make_en": "BYD",
+  "make_he": "ביוואידי",
+  "make_aliases": [
+   "byd",
+   "ביוואידי"
+  ],
+  "models": [
+   {
+    "model_en": "Atto 3",
+    "model_he": "אטו 3",
+    "aliases": [
+     "atto 3",
+     "אטו 3"
+    ]
+   },
+   {
+    "model_en": "Dolphin",
+    "model_he": "דולפין",
+    "aliases": [
+     "dolphin",
+     "דולפין"
+    ]
+   }
+  ]
+ }
+]

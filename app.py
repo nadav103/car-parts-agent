@@ -1,0 +1,231 @@
+"""Streamlit app: find the fault and the right part for your car.   Run: streamlit run app.py"""
+import pandas as pd
+import streamlit as st
+
+from src.agent import AgentError, make_create_fn, run_agent
+from src.config import model_labels
+from src.tools import PARTS_LIST, car_label, normalize_car, save_part_to_list
+
+EXAMPLES = {
+    "בלמים חורקים": {"car": "טויוטה קורולה", "fault": "הרכב חורק כשאני בולם", "year": "2016"},
+    "לא מתניע בבוקר": {"car": "יונדאי i30", "fault": "האוטו לא מתניע, המתנע מסתובב לאט ונשמע קליק", "year": ""},
+    "נורת צ'ק אנג'ין": {"car": "מאזדה 3", "fault": "נדלקה נורת מנוע והמנוע רועד", "year": "2014", "dtc": "P0301"},
+    "רעש מהגלגל": {"car": "סקודה אוקטביה", "fault": "יש זמזום מהגלגל שמתגבר עם המהירות", "year": ""},
+}
+FUELS = {"לא ידוע": None, "בנזין": "petrol", "דיזל": "diesel", "היברידי": "petrol", "חשמלי": None}
+
+st.set_page_config(page_title="מוצא חלקי חילוף", page_icon="🔧", layout="wide")
+st.markdown("""<style>
+.stApp, .stMarkdown, .stChatMessage, .stButton, .stAlert, [data-testid="stSidebar"], .stTextInput, .stTextArea,
+.stSelectbox, .stForm {direction: rtl; text-align: right;}
+code, pre, [data-testid="stJson"], [data-testid="stDataFrame"] {direction: ltr; text-align: left;}
+</style>""", unsafe_allow_html=True)
+
+ss = st.session_state
+ss.setdefault("chat", [])         # [{"role", "content", optional "steps", "pending", "decided"}]
+ss.setdefault("seen_urls", set())  # links the agent found in this conversation
+
+
+def pick_example(name):
+    ss.example = name            # handled in the main flow, which sends it to the agent
+
+
+def example_message(name, market_code):
+    ex = EXAMPLES[name]
+    lines = [f"רכב: {ex['car']}", f"תקלה: {ex['fault']}", f"שוק לחיפוש חלקים: {market_code}"]
+    if ex.get("year"):
+        lines.append(f"שנה: {ex['year']}")
+    if ex.get("dtc"):
+        lines.append(f"קוד שגיאה: {ex['dtc']}")
+    return "\n".join(lines)
+
+
+def new_conversation():
+    ss.chat, ss.seen_urls = [], set()
+
+
+def last_result(steps, tool):
+    for s in reversed(steps or []):
+        if s["tool"] == tool and "error" not in s["result"]:
+            return s["result"]
+    return None
+
+
+def show_turn(item, idx):
+    """Show one answer of the agent: text, diagnosis, links, approvals, steps."""
+    st.markdown(item["content"])
+    diag = last_result(item.get("steps"), "diagnose_fault")
+    if diag and diag.get("matches"):
+        top = diag["matches"][0]
+        if top["safety_critical"]:
+            st.warning("⚠️ תקלה שקשורה לבטיחות. מומלץ שמוסך יבדוק את הרכב לפני שממשיכים לנסוע.")
+        st.dataframe(pd.DataFrame([{"תקלה אפשרית": m["fault"], "חלק": m["part"], "התאמה": m["score"],
+                                    "לבדוק קודם": m["check_first"]} for m in diag["matches"]]),
+                     hide_index=True, width="stretch")
+    found = last_result(item.get("steps"), "search_parts_online")
+    if diag is not None and not diag.get("matches") and found:
+        st.info("האבחון מבוסס על חיפוש באינטרנט ועל ידע המודל (התקלה לא במאגר התקלות הנפוצות). כדאי לאשר מול מכונאי או מוכר.")
+    if diag and diag.get("web"):
+        with st.expander(f"מקורות לאבחון מהאינטרנט ({len(diag['web'])})"):
+            for w in diag["web"]:
+                st.markdown(f"- [{w['title'] or w['domain']}]({w['url']}) · {w['domain']}")
+    search_args = next((s["args"] for s in reversed(item.get("steps") or []) if s["tool"] == "search_parts_online"), {})
+    search_error = next((s["result"]["error"] for s in reversed(item.get("steps") or [])
+                         if s["tool"] == "search_parts_online" and "error" in s["result"]), None)
+    MATCH = {"exact": "✅ החלק לדגם שלך", "part": "⚠️ החלק, לוודא התאמה לדגם", "likely": "🔎 נראה מתאים (הדף לא נפתח)"}
+    if found and (found.get("results") or found.get("other_sites")):
+        st.caption(f"חיפשתי {found.get('part_searched', '')} עבור {found.get('car_searched', '')}. "
+                   "הסוכן פתח כל דף ובדק שזה מוצר בודד שמזכיר את החלק ואת הדגם.")
+        products = found.get("results") or []
+        if products:
+            best = products[0]
+            st.link_button(f"🛒 לחלק המומלץ: {best['title'][:60]} · {best['domain']}"
+                           + (f" · {best['price']}" if best.get("price") else ""),
+                           best["url"], type="primary", width="stretch")
+            links = pd.DataFrame([{"מוצר": r["title"], "אתר": r["domain"], "מחיר": r.get("price") or "",
+                                   "התאמה": MATCH.get(r["match"], ""), "קישור": r["url"]} for r in products])
+            st.dataframe(links, hide_index=True, width="stretch",
+                         column_config={"קישור": st.column_config.LinkColumn("קישור", display_text="למוצר")})
+            c1, c2 = st.columns([4, 1])
+            pick = c1.selectbox("שמירה לרשימת החלקים", range(len(products)), key=f"pick_{idx}",
+                                format_func=lambda j: products[j]["domain"] + " · " + products[j]["title"][:50])
+            if c2.button("שמור", key=f"save_{idx}"):
+                save_part_to_list(search_args.get("part", "part"), ss.get("last_car", ""), products[pick]["url"])
+                st.toast("נשמר ברשימת החלקים")
+        else:
+            st.warning("לא נמצא דף מוצר של החלק הזה לדגם הזה. אלה חנויות שמוכרות חלקים לרכב, אפשר לחפש אצלן או להתקשר.")
+        if found.get("other_sites"):
+            with st.expander(f"חנויות נוספות עם דפים כלליים ({len(found['other_sites'])})", expanded=not products):
+                for r in found["other_sites"]:
+                    st.markdown(f"- [{r['title'] or r['domain']}]({r['url']}) · {r['domain']}")
+    elif search_error:
+        st.warning("החיפוש באינטרנט נכשל כרגע. נסו שוב בעוד דקה.")
+    elif found is not None:
+        st.info("החיפוש לא החזיר תוצאות. נסו לשנות את שוק החיפוש בסרגל הצד.")
+    for j, p in enumerate(item.get("pending") or []):
+        decided = item.setdefault("decided", {}).get(j)
+        with st.container(border=True):
+            st.markdown(f"**הסוכן מציע לשמור:** {p['part']} · {p['car']}  \n{p['url']}")
+            if decided:
+                st.info(decided)
+            else:
+                a, b = st.columns(2)
+                if a.button("אשר", key=f"ok_{idx}_{j}", type="primary", width="stretch"):
+                    res = save_part_to_list(**p)
+                    item["decided"][j] = "נשמר ברשימת החלקים." if res.get("saved") else "השמירה נכשלה."
+                    st.rerun()
+                if b.button("בטל", key=f"no_{idx}_{j}", width="stretch"):
+                    item["decided"][j] = "בוטל. לא נשמר דבר."
+                    st.rerun()
+    if item.get("steps"):
+        with st.expander(f"צעדי הסוכן ({len(item['steps'])} הפעלות כלים, {item.get('requests', '?')} בקשות למודל)"):
+            for i, s in enumerate(item["steps"], 1):
+                st.markdown(f"**{i}. `{s['tool']}`**")
+                st.json({"args": s["args"], "result": s["result"]}, expanded=False)
+
+
+def ask_agent(text, model):
+    if "שוק לחיפוש חלקים" not in text:
+        text += f"\n(שוק לחיפוש חלקים: {MARKET_CODE})"
+    ss.chat.append({"role": "user", "content": text})
+    history = [{"role": m["role"], "content": m["content"]} for m in ss.chat]
+    try:
+        with st.spinner("הסוכן מאבחן את התקלה ומחפש חלקים..."):
+            out = run_agent(history, make_create_fn(model), ss.seen_urls)
+        ss.chat.append({"role": "assistant", "content": out["answer"] or "לא התקבלה תשובה. נסו שוב.",
+                        "steps": out["steps"], "pending": out["pending"], "requests": out["requests"]})
+    except AgentError as e:
+        ss.chat.pop()
+        ss.error = str(e)                   # shown after the rerun, so the message does not disappear
+    except Exception as e:
+        ss.chat.pop()
+        ss.error = "אירעה תקלה לא צפויה. נסו שוב, או התחילו שיחה חדשה."
+        print("Unexpected error:", repr(e))  # details go to the terminal, not to the user
+
+
+# ---------------- sidebar
+with st.sidebar:
+    st.header("הגדרות")
+    model = st.selectbox("מודל", model_labels())
+    market = st.radio("איפה לחפש חלקים", ["ישראל", "ארה\"ב"], horizontal=True)
+    MARKET_CODE = "IL" if market == "ישראל" else "US"
+    st.button("שיחה חדשה", on_click=new_conversation, width="stretch")
+    st.divider()
+    if PARTS_LIST.exists():
+        saved = pd.read_csv(PARTS_LIST)
+        st.subheader(f"רשימת החלקים שלי ({len(saved)})")
+        st.dataframe(saved[["part", "car"]], hide_index=True)
+    st.caption("האבחון הוא הערכה כללית ולא תחליף לבדיקה במוסך. בתקלות בלמים, היגוי ומתלים כדאי להיבדק לפני נסיעה.")
+
+# ---------------- main
+st.title("🔧 מוצא חלקי חילוף")
+if ss.get("error"):
+    st.error(ss.error)
+    ss.error = None
+if ss.get("note"):
+    st.info(ss.note)
+    ss.note = None
+st.caption("כתבו איזה רכב יש לכם ומה הבעיה. הסוכן יגיד מה כנראה התקלה, איזה חלק צריך, ואיפה אפשר לקנות אותו.")
+
+if ss.get("example"):
+    name, ss.example = ss.example, None
+    ss.last_car = EXAMPLES[name]["car"]
+    ask_agent(example_message(name, MARKET_CODE), model)
+    st.rerun()
+
+if not ss.chat:
+    st.markdown("**דוגמאות (לחיצה שולחת מיד):**")
+    for col, name in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+        col.button(name, on_click=pick_example, args=(name,), width="stretch")
+
+    with st.form("car_form"):
+        c1, c2 = st.columns([1, 2])
+        car = c1.text_input("רכב (יצרן ודגם) *", key="f_car", placeholder="למשל: טויוטה קורולה")
+        fault = c2.text_area("מה הבעיה? *", key="f_fault", height=100,
+                             placeholder="למשל: הרכב חורק כשאני בולם")
+        with st.expander("פרטים נוספים (לא חובה, משפר את הדיוק)"):
+            a, b, c = st.columns(3)
+            year = a.text_input("שנת ייצור", key="f_year", placeholder="2016")
+            fuel = b.selectbox("סוג מנוע", list(FUELS), key="f_fuel")
+            dtc = c.text_input("קוד שגיאה מהמחשב", key="f_dtc", placeholder="P0301")
+            d, e = st.columns(2)
+            engine = d.text_input("נפח מנוע", key="f_engine", placeholder="1.6")
+            vin = e.text_input("מספר שלדה (VIN)", key="f_vin", placeholder="17 תווים")
+        go = st.form_submit_button("מצא תקלה וחלק", type="primary", width="stretch")
+
+    if go:
+        if not car.strip() or not fault.strip():
+            st.warning("צריך למלא לפחות את הרכב ואת תיאור הבעיה.")
+        else:
+            fixed = normalize_car(car)
+            car_name = car_label(fixed) if fixed["make_en"] else car.strip()
+            if fixed["fixed"]:
+                ss.note = f"תיקנתי את שם הרכב: \"{car.strip()}\" ← {car_name}"
+            ss.last_car = " ".join(x for x in (car_name, year.strip()) if x)
+            lines = [f"רכב: {car_name}", f"תקלה: {fault.strip()}", f"שוק לחיפוש חלקים: {MARKET_CODE}"]
+            if year.strip():
+                lines.append(f"שנה: {year.strip()}")
+            if FUELS[fuel]:
+                lines.append(f"סוג מנוע: {fuel} ({FUELS[fuel]})")
+            if engine.strip():
+                lines.append(f"נפח מנוע: {engine.strip()}")
+            if dtc.strip():
+                lines.append(f"קוד שגיאה: {dtc.strip()}")
+            if vin.strip():
+                lines.append(f"VIN: {vin.strip()}")
+            ask_agent("\n".join(lines), model)
+            st.rerun()
+
+for i, item in enumerate(ss.chat):
+    with st.chat_message(item["role"]):
+        if item["role"] == "assistant":
+            show_turn(item, i)
+        else:
+            st.markdown(item["content"].replace("\n", "  \n"))
+
+hint = ("שאלת המשך, למשל: \"זה לשנת 2012\" או \"תשמור לי את הקישור הראשון\"" if ss.chat
+        else "או כתבו בחופשיות, למשל: \"יש לי קורולה 2016 והבלמים חורקים\"")
+typed = st.chat_input(hint)
+if typed:
+    ask_agent(typed, model)
+    st.rerun()

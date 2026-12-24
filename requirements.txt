@@ -1,0 +1,8 @@
+streamlit>=1.50
+openai>=1.40
+ddgs
+requests
+python-dotenv
+pandas
+pytest
+beautifulsoup4

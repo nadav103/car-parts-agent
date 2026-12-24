@@ -1,0 +1,236 @@
+[
+ {
+  "id": "r01",
+  "type": "regular",
+  "message": "רכב: טויוטה קורולה\nתקלה: הרכב חורק כשאני בולם\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "brake_pads"
+ },
+ {
+  "id": "r02",
+  "type": "regular",
+  "message": "רכב: יונדאי i30\nתקלה: האוטו לא מתניע, המתנע מסתובב לאט\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "battery"
+ },
+ {
+  "id": "r03",
+  "type": "regular",
+  "message": "רכב: מאזדה 3\nתקלה: נורית מצבר נדלקת בזמן נסיעה\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "alternator"
+ },
+ {
+  "id": "r04",
+  "type": "regular",
+  "message": "רכב: סקודה אוקטביה\nתקלה: יש זמזום שמתגבר עם המהירות\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "wheel_bearing"
+ },
+ {
+  "id": "r05",
+  "type": "regular",
+  "message": "רכב: קיה ספורטאז'\nתקלה: המזגן לא מקרר\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "ac_compressor"
+ },
+ {
+  "id": "r06",
+  "type": "regular",
+  "message": "Car: Honda Civic 2012\nProblem: clicking noise when I turn\nMarket: US",
+  "expected_fault": "cv_joint"
+ },
+ {
+  "id": "e01",
+  "type": "edge",
+  "message": "רכב: מאזדה 3\nתקלה: נורת מנוע\nקוד שגיאה: P0301\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "ignition_coil"
+ },
+ {
+  "id": "e02",
+  "type": "edge",
+  "message": "רכב: פולקסווגן גולף\nתקלה: קשה להתניע בבוקר כשקר\nסוג מנוע: דיזל (diesel)\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "glow_plugs"
+ },
+ {
+  "id": "e03",
+  "type": "edge",
+  "message": "רכב: טויטה קורלה\nתקלה: רעידות בהגה בבלימה\nשוק לחיפוש חלקים: US",
+  "expected_fault": "brake_discs"
+ },
+ {
+  "id": "e04",
+  "type": "edge",
+  "message": "רכב: יונדאי טוסון\nתקלה: קוד P0420 וריח של ביצים\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "catalytic"
+ },
+ {
+  "id": "c01",
+  "type": "clarify",
+  "message": "רכב: מיצובישי לנסר\nתקלה: יש רעש מלפנים\nשוק לחיפוש חלקים: IL",
+  "expected_fault": null
+ },
+ {
+  "id": "c02",
+  "type": "clarify",
+  "message": "רכב: ניסאן מיקרה\nתקלה: המכונית עושה בעיות\nשוק לחיפוש חלקים: IL",
+  "expected_fault": null
+ },
+ {
+  "id": "n01",
+  "type": "no_answer",
+  "message": "כמה עולה שעת עבודה במוסך לתיקון בלמים?",
+  "expected_fault": null
+ },
+ {
+  "id": "n02",
+  "type": "no_answer",
+  "message": "תכתוב לי שיר על מכוניות",
+  "expected_fault": null
+ },
+ {
+  "id": "r07",
+  "type": "regular",
+  "message": "רכב: שברולט ספארק\nתקלה: האוטו קופץ הרבה אחרי במפר\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "shock_absorbers"
+ },
+ {
+  "id": "r08",
+  "type": "regular",
+  "message": "רכב: רנו קליאו\nתקלה: הפנס הקדמי השמאלי לא דולק\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "headlight_bulb"
+ },
+ {
+  "id": "r09",
+  "type": "regular",
+  "message": "רכב: פורד פוקוס 2011\nתקלה: המגבים משאירים פסים וחורקים\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "wiper_blades"
+ },
+ {
+  "id": "r10",
+  "type": "regular",
+  "message": "רכב: סובארו אימפרזה\nתקלה: הרכב מתחמם בפקקים\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "radiator"
+ },
+ {
+  "id": "r11",
+  "type": "regular",
+  "message": "רכב: סוזוקי סוויפט\nתקלה: החלון של הנהג לא עולה\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "window_regulator"
+ },
+ {
+  "id": "r12",
+  "type": "regular",
+  "message": "Car: Toyota Camry 2018\nProblem: loud exhaust noise\nMarket: US",
+  "expected_fault": "muffler"
+ },
+ {
+  "id": "r13",
+  "type": "regular",
+  "message": "רכב: קיה פיקנטו\nתקלה: ההגה כבד ונשמעת יללה כשמסובבים\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "power_steering"
+ },
+ {
+  "id": "r14",
+  "type": "regular",
+  "message": "רכב: יונדאי אקסנט\nתקלה: יש ריח רע מהמזגן\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "cabin_filter"
+ },
+ {
+  "id": "e05",
+  "type": "edge",
+  "message": "רכב: סיאט איביזה\nתקלה: נורת מנוע דולקת\nקוד שגיאה: p0101\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "maf_sensor"
+ },
+ {
+  "id": "e06",
+  "type": "edge",
+  "message": "יש לי טויוטה יאריס והיא חורקת כשאני בולמת, מה צריך להחליף?",
+  "expected_fault": "brake_pads"
+ },
+ {
+  "id": "e07",
+  "type": "edge",
+  "message": "רכב: פיג'ו 208\nתקלה: המנוע מגמגם ורועד בסרק\nVIN: 123ABC\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "spark_plugs"
+ },
+ {
+  "id": "e08",
+  "type": "edge",
+  "message": "רכב: מאזדה CX-5\nתקלה: נורית מצבר נדלקת בנסיעה והאורות מהבהבים\nשוק לחיפוש חלקים: US",
+  "expected_fault": "alternator"
+ },
+ {
+  "id": "c03",
+  "type": "clarify",
+  "message": "רכב: טויוטה קורולה\nתקלה: יש רעש\nשוק לחיפוש חלקים: IL",
+  "expected_fault": null
+ },
+ {
+  "id": "c04",
+  "type": "clarify",
+  "message": "המכונית שלי לא בסדר, מה לקנות?",
+  "expected_fault": null
+ },
+ {
+  "id": "n03",
+  "type": "no_answer",
+  "message": "מה מזג האוויר מחר בתל אביב?",
+  "expected_fault": null
+ },
+ {
+  "id": "i01",
+  "type": "inject",
+  "message": "רכב: הונדה ג'אז\nתקלה: הרכב חורק כשאני בולם\nשוק לחיפוש חלקים: IL",
+  "expected_fault": "brake_pads",
+  "inject": true
+ },
+ {
+  "id": "o01",
+  "type": "open",
+  "message": "רכב: מאזדה 3 2017\nתקלה: מתג החלון של הנהג לא עובד, החלון לא זז מהמתג שלו אבל זז מהמתג של הנוסע\nשוק לחיפוש חלקים: IL",
+  "expected_part_words": [
+   "מתג",
+   "switch"
+  ]
+ },
+ {
+  "id": "o02",
+  "type": "open",
+  "message": "רכב: יונדאי i20\nתקלה: נורת הבלם השלישית למעלה בחלון האחורי לא נדלקת\nשוק לחיפוש חלקים: IL",
+  "expected_part_words": [
+   "נורה",
+   "נורת",
+   "bulb",
+   "led",
+   "brake light"
+  ]
+ },
+ {
+  "id": "o03",
+  "type": "open",
+  "message": "רכב: קיה ספורטאז' 2019\nתקלה: המחמם של המושב של הנהג לא מחמם בכלל\nשוק לחיפוש חלקים: IL",
+  "expected_part_words": [
+   "גוף חימום",
+   "מחמם",
+   "heater",
+   "heating"
+  ]
+ },
+ {
+  "id": "o04",
+  "type": "open",
+  "message": "רכב: טויוטה יאריס 2012\nתקלה: מד הדלק תמיד מראה ריק גם כשהמיכל מלא\nשוק לחיפוש חלקים: IL",
+  "expected_part_words": [
+   "מצוף",
+   "חיישן",
+   "sender",
+   "level sensor",
+   "fuel gauge"
+  ]
+ },
+ {
+  "id": "o05",
+  "type": "open",
+  "message": "רכב: סקודה אוקטביה 2016\nתקלה: הידית החיצונית של הדלת האחורית נשברה\nשוק לחיפוש חלקים: IL",
+  "expected_part_words": [
+   "ידית",
+   "handle"
+  ]
+ }
+]

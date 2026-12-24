@@ -1,0 +1,1269 @@
+[
+ {
+  "id": "brake_pads",
+  "title_he": "רפידות בלם שחוקות",
+  "title_en": "Worn brake pads",
+  "part_he": "רפידות בלם",
+  "part_en": "brake pads",
+  "symptoms": [
+   [
+    "חריק",
+    "בלימ"
+   ],
+   [
+    "חורק",
+    "בולם"
+   ],
+   [
+    "חורק",
+    "בלימ"
+   ],
+   [
+    "צפצו",
+    "בלימ"
+   ],
+   [
+    "צפצו",
+    "בולם"
+   ],
+   [
+    "שריק",
+    "בלימ"
+   ],
+   [
+    "רפידות"
+   ],
+   [
+    "squeal",
+    "brak"
+   ],
+   [
+    "grind",
+    "brak"
+   ],
+   [
+    "brake",
+    "pad"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק את עובי הרפידות ואת מצב הדיסקים."
+ },
+ {
+  "id": "brake_discs",
+  "title_he": "דיסקים עקומים או שחוקים",
+  "title_en": "Warped brake rotors",
+  "part_he": "דיסקים לבלמים",
+  "part_en": "brake rotors",
+  "symptoms": [
+   [
+    "רעיד",
+    "בלימ"
+   ],
+   [
+    "רועד",
+    "בולם"
+   ],
+   [
+    "רעיד",
+    "הגה",
+    "בלימ"
+   ],
+   [
+    "דוושת",
+    "רועד"
+   ],
+   [
+    "vibrat",
+    "brak"
+   ],
+   [
+    "pulsat",
+    "brake"
+   ],
+   [
+    "rotor"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק עקמומיות ועובי מינימלי של הדיסקים."
+ },
+ {
+  "id": "battery",
+  "title_he": "מצבר חלש",
+  "title_en": "Weak battery",
+  "part_he": "מצבר",
+  "part_en": "car battery",
+  "symptoms": [
+   [
+    "לא",
+    "מתניע",
+    "לאט"
+   ],
+   [
+    "מתנע",
+    "לאט"
+   ],
+   [
+    "קליק",
+    "לא מתניע"
+   ],
+   [
+    "אורות",
+    "חלש"
+   ],
+   [
+    "מצבר",
+    "ריק"
+   ],
+   [
+    "מצבר"
+   ],
+   [
+    "slow",
+    "crank"
+   ],
+   [
+    "dead",
+    "battery"
+   ],
+   [
+    "won't start",
+    "click"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "למדוד מתח מצבר (בסביבות 12.6V כשהרכב כבוי)."
+ },
+ {
+  "id": "alternator",
+  "title_he": "אלטרנטור לא טוען",
+  "title_en": "Failing alternator",
+  "part_he": "אלטרנטור (דינמו)",
+  "part_en": "alternator",
+  "symptoms": [
+   [
+    "נורית",
+    "מצבר",
+    "נסיעה"
+   ],
+   [
+    "נורת",
+    "מצבר"
+   ],
+   [
+    "מצבר",
+    "מתרוקן"
+   ],
+   [
+    "אורות",
+    "מהבהב"
+   ],
+   [
+    "דינמו"
+   ],
+   [
+    "אלטרנטור"
+   ],
+   [
+    "battery light",
+    "driving"
+   ],
+   [
+    "alternator"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "למדוד מתח כשהמנוע פועל (בערך 13.8–14.5V)."
+ },
+ {
+  "id": "starter",
+  "title_he": "מתנע תקול",
+  "title_en": "Faulty starter motor",
+  "part_he": "מתנע (סטרטר)",
+  "part_en": "starter motor",
+  "symptoms": [
+   [
+    "סטרטר"
+   ],
+   [
+    "מתנע",
+    "לא מסתובב"
+   ],
+   [
+    "קליק אחד",
+    "מצבר תקין"
+   ],
+   [
+    "starter"
+   ],
+   [
+    "single click",
+    "no crank"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לוודא קודם שהמצבר תקין."
+ },
+ {
+  "id": "ignition_coil",
+  "title_he": "סליל הצתה תקול (צילינדר אחד)",
+  "title_en": "Failed ignition coil",
+  "part_he": "סליל הצתה",
+  "part_en": "ignition coil",
+  "symptoms": [
+   [
+    "סליל"
+   ],
+   [
+    "קויל"
+   ],
+   [
+    "misfire",
+    "cylinder"
+   ],
+   [
+    "ignition coil"
+   ]
+  ],
+  "dtc": [
+   "P0301",
+   "P0302",
+   "P0303",
+   "P0304",
+   "P0305",
+   "P0306"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "להחליף בין סלילים ולראות אם הקוד עובר לצילינדר אחר."
+ },
+ {
+  "id": "spark_plugs",
+  "title_he": "מצתים שחוקים",
+  "title_en": "Worn spark plugs",
+  "part_he": "מצתים",
+  "part_en": "spark plugs",
+  "symptoms": [
+   [
+    "מנוע",
+    "מגמגם"
+   ],
+   [
+    "מנוע",
+    "רועד"
+   ],
+   [
+    "מצתים"
+   ],
+   [
+    "מצת"
+   ],
+   [
+    "רעידות",
+    "סרק"
+   ],
+   [
+    "rough idle"
+   ],
+   [
+    "spark plug"
+   ],
+   [
+    "misfire"
+   ]
+  ],
+  "dtc": [
+   "P0300"
+  ],
+  "fuel": "petrol",
+  "safety": false,
+  "check_he": "לבדוק קילומטראז' מהחלפה אחרונה ומצב המצתים."
+ },
+ {
+  "id": "o2_sensor",
+  "title_he": "חיישן חמצן תקול",
+  "title_en": "Faulty oxygen sensor",
+  "part_he": "חיישן חמצן",
+  "part_en": "oxygen sensor",
+  "symptoms": [
+   [
+    "חיישן חמצן"
+   ],
+   [
+    "למבדה"
+   ],
+   [
+    "o2 sensor"
+   ],
+   [
+    "oxygen sensor"
+   ]
+  ],
+  "dtc": [
+   "P0130",
+   "P0131",
+   "P0133",
+   "P0135",
+   "P0136",
+   "P0141"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לקרוא את הקוד המדויק כדי לדעת איזה חיישן."
+ },
+ {
+  "id": "catalytic",
+  "title_he": "ממיר קטליטי לא יעיל",
+  "title_en": "Failing catalytic converter",
+  "part_he": "ממיר קטליטי",
+  "part_en": "catalytic converter",
+  "symptoms": [
+   [
+    "ריח",
+    "ביצים"
+   ],
+   [
+    "ממיר"
+   ],
+   [
+    "קטליטי"
+   ],
+   [
+    "catalytic"
+   ],
+   [
+    "rotten egg"
+   ]
+  ],
+  "dtc": [
+   "P0420",
+   "P0430"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לפסול קודם תקלה בחיישן החמצן."
+ },
+ {
+  "id": "maf_sensor",
+  "title_he": "חיישן זרימת אוויר תקול",
+  "title_en": "Faulty MAF sensor",
+  "part_he": "חיישן זרימת אוויר (MAF)",
+  "part_en": "MAF sensor",
+  "symptoms": [
+   [
+    "גמגום",
+    "האצה"
+   ],
+   [
+    "מגמגם",
+    "לוחץ",
+    "גז"
+   ],
+   [
+    "סרק",
+    "לא יציב"
+   ],
+   [
+    "maf"
+   ],
+   [
+    "hesitat",
+    "accelerat"
+   ]
+  ],
+  "dtc": [
+   "P0100",
+   "P0101",
+   "P0102",
+   "P0103"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "אפשר לנסות קודם לנקות את החיישן בתרסיס ייעודי."
+ },
+ {
+  "id": "thermostat",
+  "title_he": "תרמוסטט תקוע",
+  "title_en": "Stuck thermostat",
+  "part_he": "תרמוסטט",
+  "part_en": "thermostat",
+  "symptoms": [
+   [
+    "לא מתחמם"
+   ],
+   [
+    "מחוג",
+    "חום",
+    "נמוך"
+   ],
+   [
+    "חימום",
+    "לא עובד"
+   ],
+   [
+    "תרמוסטט"
+   ],
+   [
+    "thermostat"
+   ],
+   [
+    "not warm"
+   ]
+  ],
+  "dtc": [
+   "P0128"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק את מפלס נוזל הקירור."
+ },
+ {
+  "id": "water_pump",
+  "title_he": "משאבת מים דולפת",
+  "title_en": "Leaking water pump",
+  "part_he": "משאבת מים",
+  "part_en": "water pump",
+  "symptoms": [
+   [
+    "משאבת מים"
+   ],
+   [
+    "נזיל",
+    "קירור",
+    "מלפנים"
+   ],
+   [
+    "water pump"
+   ],
+   [
+    "coolant",
+    "leak",
+    "front"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לחפש נזילה מאזור המשאבה ורעש מהמסב שלה."
+ },
+ {
+  "id": "radiator",
+  "title_he": "רדיאטור דולף",
+  "title_en": "Leaking radiator",
+  "part_he": "רדיאטור",
+  "part_en": "radiator",
+  "symptoms": [
+   [
+    "מתחמם"
+   ],
+   [
+    "התחממות"
+   ],
+   [
+    "שלולית",
+    "ירוק"
+   ],
+   [
+    "שלולית",
+    "ורוד"
+   ],
+   [
+    "נוזל קירור",
+    "יורד"
+   ],
+   [
+    "רדיאטור"
+   ],
+   [
+    "overheat"
+   ],
+   [
+    "radiator"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק נזילות ואת פעולת מאוורר הרדיאטור."
+ },
+ {
+  "id": "serpentine_belt",
+  "title_he": "רצועת אביזרים שחוקה",
+  "title_en": "Worn serpentine belt",
+  "part_he": "רצועת אביזרים",
+  "part_en": "serpentine belt",
+  "symptoms": [
+   [
+    "חריק",
+    "מנוע",
+    "התנע"
+   ],
+   [
+    "צפצו",
+    "מנוע",
+    "בוקר"
+   ],
+   [
+    "רצוע"
+   ],
+   [
+    "squeal",
+    "engine",
+    "start"
+   ],
+   [
+    "serpentine"
+   ],
+   [
+    "belt"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק סדקים ברצועה ואת המותח שלה."
+ },
+ {
+  "id": "wheel_bearing",
+  "title_he": "מיסב גלגל שחוק",
+  "title_en": "Worn wheel bearing",
+  "part_he": "מיסב גלגל",
+  "part_en": "wheel bearing",
+  "symptoms": [
+   [
+    "זמזום",
+    "מהירות"
+   ],
+   [
+    "המהום",
+    "מהירות"
+   ],
+   [
+    "רעש",
+    "גלגל"
+   ],
+   [
+    "מיסב"
+   ],
+   [
+    "humm",
+    "speed"
+   ],
+   [
+    "wheel bearing"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "להרים את הרכב ולבדוק חופש בגלגל."
+ },
+ {
+  "id": "cv_joint",
+  "title_he": "ג'וינט (ציר הנעה) שחוק",
+  "title_en": "Worn CV joint",
+  "part_he": "ציר הנעה / ג'וינט",
+  "part_en": "CV axle",
+  "symptoms": [
+   [
+    "טקטוק",
+    "פני"
+   ],
+   [
+    "נקישות",
+    "סיבוב"
+   ],
+   [
+    "טקטוק",
+    "סיבוב"
+   ],
+   [
+    "ג'וינט"
+   ],
+   [
+    "click",
+    "turn"
+   ],
+   [
+    "cv joint"
+   ],
+   [
+    "cv axle"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק את גומיית המגן של הג'וינט (קרועה = שומן יוצא)."
+ },
+ {
+  "id": "shock_absorbers",
+  "title_he": "בולמי זעזועים חלשים",
+  "title_en": "Worn shock absorbers",
+  "part_he": "בולמי זעזועים",
+  "part_en": "shock absorbers",
+  "symptoms": [
+   [
+    "קופץ"
+   ],
+   [
+    "קפיצות"
+   ],
+   [
+    "מתנדנד"
+   ],
+   [
+    "נדנוד"
+   ],
+   [
+    "בולמי זעזועים"
+   ],
+   [
+    "bounc"
+   ],
+   [
+    "shock absorber"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "ללחוץ על פינת הרכב: אם הוא קופץ יותר מפעם אחת, הבולם חלש."
+ },
+ {
+  "id": "control_arm",
+  "title_he": "תותבים / זרוע מתלה",
+  "title_en": "Worn control arm or bushings",
+  "part_he": "זרוע מתלה",
+  "part_en": "control arm",
+  "symptoms": [
+   [
+    "נקישות",
+    "בורות"
+   ],
+   [
+    "חבטה",
+    "מתלה"
+   ],
+   [
+    "רעש",
+    "מתלה"
+   ],
+   [
+    "זרוע"
+   ],
+   [
+    "clunk",
+    "bump"
+   ],
+   [
+    "control arm"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק חופש בתותבים ובמפרק הכדורי."
+ },
+ {
+  "id": "tie_rod",
+  "title_he": "קצה מוט היגוי רופף",
+  "title_en": "Worn tie rod end",
+  "part_he": "קצה מוט היגוי",
+  "part_en": "tie rod end",
+  "symptoms": [
+   [
+    "הגה",
+    "רופף"
+   ],
+   [
+    "מושך",
+    "צד"
+   ],
+   [
+    "שחיקה",
+    "לא אחידה"
+   ],
+   [
+    "מוט הגה"
+   ],
+   [
+    "loose",
+    "steering"
+   ],
+   [
+    "tie rod"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק חופש בהגה ולבצע כיוון פרונט אחרי ההחלפה."
+ },
+ {
+  "id": "power_steering",
+  "title_he": "משאבת הגה כוח",
+  "title_en": "Failing power steering pump",
+  "part_he": "משאבת הגה כוח",
+  "part_en": "power steering pump",
+  "symptoms": [
+   [
+    "הגה",
+    "כבד"
+   ],
+   [
+    "יללה",
+    "הגה"
+   ],
+   [
+    "power steering"
+   ],
+   [
+    "heavy",
+    "steering"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק מפלס שמן הגה (ברכבים עם הגה הידראולי)."
+ },
+ {
+  "id": "clutch",
+  "title_he": "מצמד מחליק",
+  "title_en": "Slipping clutch",
+  "part_he": "ערכת מצמד (קלאץ')",
+  "part_en": "clutch kit",
+  "symptoms": [
+   [
+    "מצמד"
+   ],
+   [
+    "קלאץ"
+   ],
+   [
+    "סל\"ד",
+    "עולה",
+    "לא מאיץ"
+   ],
+   [
+    "סלד",
+    "עולה"
+   ],
+   [
+    "clutch"
+   ],
+   [
+    "slip",
+    "rpm"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "רלוונטי לרכב עם תיבה ידנית."
+ },
+ {
+  "id": "fuel_pump",
+  "title_he": "משאבת דלק חלשה",
+  "title_en": "Weak fuel pump",
+  "part_he": "משאבת דלק",
+  "part_en": "fuel pump",
+  "symptoms": [
+   [
+    "נכבה",
+    "נסיעה"
+   ],
+   [
+    "כוח",
+    "עלי"
+   ],
+   [
+    "זמזום",
+    "מיכל"
+   ],
+   [
+    "משאבת דלק"
+   ],
+   [
+    "fuel pump"
+   ],
+   [
+    "stall",
+    "driving"
+   ]
+  ],
+  "dtc": [
+   "P0087",
+   "P0230"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "למדוד לחץ דלק לפני החלפה."
+ },
+ {
+  "id": "ac_compressor",
+  "title_he": "מזגן לא מקרר",
+  "title_en": "A/C not cooling",
+  "part_he": "מדחס מזגן",
+  "part_en": "AC compressor",
+  "symptoms": [
+   [
+    "מזגן",
+    "לא מקרר"
+   ],
+   [
+    "מזגן",
+    "חם"
+   ],
+   [
+    "מזגן",
+    "אוויר חם"
+   ],
+   [
+    "ac",
+    "not cold"
+   ],
+   [
+    "a/c",
+    "warm"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק קודם כמות גז במערכת: לעיתים קרובות מספיק מילוי."
+ },
+ {
+  "id": "cabin_filter",
+  "title_he": "פילטר מזגן סתום",
+  "title_en": "Clogged cabin air filter",
+  "part_he": "פילטר מזגן",
+  "part_en": "cabin air filter",
+  "symptoms": [
+   [
+    "ריח",
+    "מזגן"
+   ],
+   [
+    "זרימ",
+    "חלש"
+   ],
+   [
+    "פילטר מזגן"
+   ],
+   [
+    "cabin filter"
+   ],
+   [
+    "smell",
+    "vent"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "זה חלק זול שקל להחליף לבד."
+ },
+ {
+  "id": "headlight_bulb",
+  "title_he": "נורת פנס שרופה",
+  "title_en": "Burnt headlight bulb",
+  "part_he": "נורת פנס ראשי",
+  "part_en": "headlight bulb",
+  "symptoms": [
+   [
+    "פנס",
+    "לא דולק"
+   ],
+   [
+    "אור",
+    "לא עובד"
+   ],
+   [
+    "נורה",
+    "שרופה"
+   ],
+   [
+    "headlight",
+    "out"
+   ],
+   [
+    "bulb"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק את סוג הנורה בספר הרכב (H4, H7 וכו')."
+ },
+ {
+  "id": "wiper_blades",
+  "title_he": "מגבים שחוקים",
+  "title_en": "Worn wiper blades",
+  "part_he": "להבי מגבים",
+  "part_en": "wiper blades",
+  "symptoms": [
+   [
+    "מגב"
+   ],
+   [
+    "wiper"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "למדוד את אורך המגב בכל צד."
+ },
+ {
+  "id": "egr_valve",
+  "title_he": "שסתום EGR סתום",
+  "title_en": "Clogged EGR valve",
+  "part_he": "שסתום EGR",
+  "part_en": "EGR valve",
+  "symptoms": [
+   [
+    "egr"
+   ],
+   [
+    "עשן",
+    "שחור"
+   ],
+   [
+    "black smoke"
+   ]
+  ],
+  "dtc": [
+   "P0400",
+   "P0401",
+   "P0402",
+   "P0403",
+   "P0404"
+  ],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לעיתים ניקוי מספיק במקום החלפה."
+ },
+ {
+  "id": "glow_plugs",
+  "title_he": "מצתי להט (דיזל)",
+  "title_en": "Failed glow plugs",
+  "part_he": "מצתי להט",
+  "part_en": "glow plugs",
+  "symptoms": [
+   [
+    "קשה",
+    "להתניע",
+    "קר"
+   ],
+   [
+    "לא מתניע",
+    "בוקר",
+    "דיזל"
+   ],
+   [
+    "מצתי להט"
+   ],
+   [
+    "glow plug"
+   ],
+   [
+    "hard start",
+    "cold"
+   ]
+  ],
+  "dtc": [
+   "P0380",
+   "P0670",
+   "P0671"
+  ],
+  "fuel": "diesel",
+  "safety": false,
+  "check_he": "רלוונטי רק למנוע דיזל."
+ },
+ {
+  "id": "muffler",
+  "title_he": "מפלט / משתיק פגוע",
+  "title_en": "Damaged muffler",
+  "part_he": "משתיק (מפלט)",
+  "part_en": "muffler",
+  "symptoms": [
+   [
+    "רעש",
+    "אגזוז"
+   ],
+   [
+    "אגזוז",
+    "רועש"
+   ],
+   [
+    "מפלט"
+   ],
+   [
+    "משתיק"
+   ],
+   [
+    "loud",
+    "exhaust"
+   ],
+   [
+    "muffler"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לחפש חור או חלודה במערכת הפליטה."
+ },
+ {
+  "id": "engine_mount",
+  "title_he": "תושבת מנוע",
+  "title_en": "Broken engine mount",
+  "part_he": "תושבת מנוע",
+  "part_en": "engine mount",
+  "symptoms": [
+   [
+    "רעידות",
+    "חזקות",
+    "סרק"
+   ],
+   [
+    "חבטה",
+    "הילוך"
+   ],
+   [
+    "תושבת"
+   ],
+   [
+    "engine mount"
+   ],
+   [
+    "clunk",
+    "gear"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק תזוזה של המנוע כשמעבירים מ-D ל-R."
+ },
+ {
+  "id": "window_regulator",
+  "title_he": "מנגנון חלון תקול",
+  "title_en": "Failed window regulator",
+  "part_he": "מנגנון חלון חשמלי",
+  "part_en": "window regulator",
+  "symptoms": [
+   [
+    "חלון",
+    "לא עולה"
+   ],
+   [
+    "חלון",
+    "לא יורד"
+   ],
+   [
+    "חלון",
+    "תקוע"
+   ],
+   [
+    "window",
+    "stuck"
+   ],
+   [
+    "window regulator"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק אם שומעים את המנוע של החלון כשלוחצים על המתג."
+ },
+ {
+  "id": "seat_belt",
+  "title_he": "חגורת בטיחות לא נגללת או לא ננעלת",
+  "title_en": "Seat belt does not retract or lock",
+  "part_he": "מנגנון גלילה של חגורת בטיחות",
+  "part_en": "seat belt retractor",
+  "symptoms": [
+   [
+    "חגור",
+    "לא נגלל"
+   ],
+   [
+    "חגור",
+    "לא חוזר"
+   ],
+   [
+    "חגור",
+    "תקוע"
+   ],
+   [
+    "חגור",
+    "לא ננעל"
+   ],
+   [
+    "חגור",
+    "לא נסגר"
+   ],
+   [
+    "חגור",
+    "לא נכנס"
+   ],
+   [
+    "חגור",
+    "לא מתאימ"
+   ],
+   [
+    "חגור",
+    "נתקע"
+   ],
+   [
+    "seat belt"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק שהאבזם נקי וננעל, ושהחגורה נגללת עד הסוף כשמשחררים אותה."
+ },
+ {
+  "id": "trunk_strut",
+  "title_he": "בוכנת תא מטען חלשה",
+  "title_en": "Weak trunk / tailgate strut",
+  "part_he": "בוכנת גז לתא מטען",
+  "part_en": "tailgate gas strut",
+  "symptoms": [
+   [
+    "תא מטען",
+    "לא נשאר"
+   ],
+   [
+    "תא מטען",
+    "נופל"
+   ],
+   [
+    "דלת אחורית",
+    "נופלת"
+   ],
+   [
+    "בוכנ",
+    "מטען"
+   ],
+   [
+    "tailgate",
+    "strut"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק אם הבוכנה מחזיקה את הדלת פתוחה, בעיקר בקור."
+ },
+ {
+  "id": "horn",
+  "title_he": "צופר לא עובד",
+  "title_en": "Horn does not work",
+  "part_he": "צופר",
+  "part_en": "horn",
+  "symptoms": [
+   [
+    "צופר",
+    "לא עובד"
+   ],
+   [
+    "צופר",
+    "לא מצפצף"
+   ],
+   [
+    "אין",
+    "צופר"
+   ],
+   [
+    "horn",
+    "not working"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק נתיך וממסר של הצופר לפני שמחליפים אותו."
+ },
+ {
+  "id": "door_lock",
+  "title_he": "נעילה מרכזית לא נועלת דלת",
+  "title_en": "Door lock actuator failed",
+  "part_he": "מנעול דלת חשמלי (אקטואטור)",
+  "part_en": "door lock actuator",
+  "symptoms": [
+   [
+    "דלת",
+    "לא ננעלת"
+   ],
+   [
+    "נעיל",
+    "מרכזית",
+    "דלת"
+   ],
+   [
+    "דלת",
+    "לא נפתחת"
+   ],
+   [
+    "door lock"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": false,
+  "check_he": "לבדוק אם רק דלת אחת לא ננעלת (אקטואטור) או כולן (שלט/נתיך)."
+ },
+ {
+  "id": "side_mirror",
+  "title_he": "מראה צד שבורה או לא זזה",
+  "title_en": "Broken side mirror",
+  "part_he": "מראה צד",
+  "part_en": "side mirror",
+  "symptoms": [
+   [
+    "מראה",
+    "שבור"
+   ],
+   [
+    "מראה",
+    "נשבר"
+   ],
+   [
+    "מראה",
+    "לא זז"
+   ],
+   [
+    "מראה",
+    "נסדק"
+   ],
+   [
+    "מראה",
+    "נפל"
+   ],
+   [
+    "side mirror"
+   ]
+  ],
+  "dtc": [],
+  "fuel": "any",
+  "safety": true,
+  "check_he": "לבדוק אם צריך רק זכוכית או את כל יחידת המראה (עם חימום / קיפול חשמלי)."
+ }
+]
