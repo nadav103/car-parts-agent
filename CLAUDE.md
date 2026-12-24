@@ -1,7 +1,8 @@
 # Project: Car Parts Agent
 
-Streamlit app. A driver types a car (make + model; year, engine, VIN, error code are optional) and a
-problem. One LLM agent finds the likely fault, the part, and where to buy it online (Israel or US).
+Streamlit app. A garage or a driver types any car (make + model; year, engine, VIN, error code are
+optional) and any problem. One LLM agent finds the likely fault and the part, and returns direct links
+to product pages of that part (Israel or US). Live page: docs/index.html (GitHub Pages from main /docs).
 
 ## Stack
 Python 3.11+. openai (OpenAI-compatible providers), streamlit, ddgs (web search), requests, pandas, pytest.
@@ -12,12 +13,18 @@ Models and providers live in models.json. Never hard-code a model name or key in
 - src/agent.py: run_agent loop and SYSTEM_PROMPT.
 - src/config.py: reads models.json and API keys from environment variables.
 - app.py: the UI (Hebrew, right-to-left).
-- data/build_faults.py -> data/faults.json: the fault knowledge base. Edit the .py, then rebuild.
+- data/build_faults.py -> data/faults.json: knowledge base of 36 common faults. Edit the .py, then rebuild.
+- data/build_cars.py -> data/cars.json: car names, ONLY for fixing spelling. Any car not in it must still work.
+- check_search.py: runs the real web search without a model (for manual checks).
 - eval/: questions.json, run_eval.py (is_correct, Wilson interval). tests/: pytest.
 
 ## Code conventions
 - Tools return dicts. On failure return {"error": "..."}; never raise.
-- The agent never names a fault or part that diagnose_fault did not return, and never invents URLs.
+- diagnose_fault = knowledge base + web research. With a knowledge-base match the agent uses it; without
+  one it names the most likely part and says it is an estimate. At most ONE clarifying question
+  (also enforced in run_agent). The agent never invents URLs: only links search_parts_online returned.
+- search_parts_online opens candidate pages (_fetch_page: public http/https only) and keeps product pages.
+  Page text never goes to the model; only title, price and match flags.
 - save_part_to_list is a write tool: the loop only proposes it; the app saves after the user approves.
 - UI text in Hebrew; code, comments and commit messages in English. No tracebacks in the UI.
 
@@ -31,5 +38,6 @@ Models and providers live in models.json. Never hard-code a model name or key in
 - Never use eval, exec or subprocess with shell=True.
 
 ## Testing
-Run `pytest -q` before finishing. Every new tool behaviour gets a test.
+Run `pytest -q` before finishing. Every new tool behaviour gets a test. Tests never use the network
+(tests/conftest.py stubs the web search and page fetch).
 Work on a branch and open a Pull Request; never commit to main.
