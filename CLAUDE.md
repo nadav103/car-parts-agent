@@ -26,7 +26,8 @@ Models and providers live in models.json. Never hard-code a model name or key in
 - search_parts_online opens candidate pages (_fetch_page: public http/https only) and keeps product pages.
   Page text never goes to the model; only title, price and match flags.
 - save_part_to_list is a write tool: the loop only proposes it; the app saves after the user approves.
-- UI text in Hebrew; code, comments and commit messages in English. No tracebacks in the UI.
+- UI text, README, commit messages and Pull Requests in Hebrew; code and comments in English.
+  No tracebacks in the UI.
 
 ## Do / Don't
 - Don't: write an API key in any file. Keys go in .env (git-ignored) or platform Secrets.
