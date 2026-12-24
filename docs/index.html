@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מוצא חלקי חילוף – סוכן AI למוסכים</title>
+<meta name="description" content="סוכן AI שמקבל רכב ותקלה, מאבחן את התקלה ומוצא קישור ישיר לחלק בחנויות בישראל.">
+<style>
+  :root { --bg:#f7f5f1; --ink:#1d1d1f; --muted:#5f6368; --card:#fff; --line:#e4e0d8; --accent:#c8102e; --ok:#1e7b4c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, "Noto Sans Hebrew", sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+  .wrap { max-width:980px; margin:0 auto; padding:0 22px; }
+  header { background:#16181d; color:#fff; padding:64px 0 56px; }
+  header h1 { font-size:clamp(30px,5vw,46px); margin:0 0 10px; line-height:1.2; }
+  header p { font-size:19px; color:#c9ccd3; max-width:680px; margin:0 0 28px; }
+  .btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:600; text-decoration:none; margin:0 0 10px 10px; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.ghost { border:1px solid #4a4e57; color:#fff; }
+  section { padding:52px 0 8px; }
+  h2 { font-size:26px; margin:0 0 18px; }
+  .video { position:relative; padding-top:56.25%; background:#000; border-radius:14px; overflow:hidden; }
+  .video iframe, .video video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .card b { display:block; font-size:17px; margin-bottom:6px; }
+  .card code { font-size:13px; color:var(--muted); }
+  ol.flow { counter-reset:s; list-style:none; padding:0; margin:0; }
+  ol.flow li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px 14px 18px; margin-bottom:10px; position:relative; padding-right:58px; }
+  ol.flow li::before { content:counter(s); position:absolute; right:16px; top:13px; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; text-align:center; line-height:28px; font-weight:700; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; border:1px solid var(--line); }
+  th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:right; }
+  th { background:#efece6; font-weight:600; }
+  .note { color:var(--muted); font-size:15px; }
+  .safe li { margin-bottom:6px; }
+  footer { margin-top:56px; padding:28px 0; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>🔧 מוצא חלקי חילוף</h1>
+    <p>כותבים איזה רכב יש ומה התקלה, במילים פשוטות. הסוכן מאבחן את התקלה, קובע איזה חלק צריך,
+       ומוצא קישור ישיר לדף המוצר בחנויות בישראל.</p>
+    <!-- TODO: after deploying to Streamlit Cloud, put the app link in href and remove "(בקרוב)" -->
+    <a class="btn primary" href="#">לנסות את האפליקציה (בקרוב)</a>
+    <a class="btn ghost" href="https://github.com/nadav103/car-parts-agent">הקוד ב-GitHub</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2>סרטון הדגמה</h2>
+    <div class="video">
+      <!-- TODO: upload the video to YouTube (unlisted is fine) and put its id instead of VIDEO_ID.
+           Or put demo.mp4 in this folder and use: <video src="demo.mp4" controls></video> -->
+      <!-- <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="סרטון הדגמה" allowfullscreen></iframe> -->
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#c9ccd3;font-size:20px">🎬 סרטון ההדגמה יעלה בקרוב</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>הבעיה</h2>
+    <p>מוסך או מוכר חלקים מקבל רכב עם תקלה. כדי להזמין חלק צריך להבין מה התקלה, איזה חלק מתאים לדגם הספציפי,
+       ואיפה קונים אותו. זה עשרות דקות של חיפוש בפורומים, בקטלוגים ובאתרי חנויות. הסוכן עושה את כל זה בשיחה אחת.</p>
+  </section>
+
+  <section>
+    <h2>איך זה עובד</h2>
+    <ol class="flow">
+      <li><b>המשתמש כותב רכב ותקלה</b>, למשל "שברולט מליבו, הצופר לא עובד". שם הרכב מתוקן אוטומטית גם עם שגיאות כתיב.</li>
+      <li><b>אבחון:</b> בדיקה מול מאגר של 36 תקלות נפוצות (תשובה בדוקה עם אזהרת בטיחות), וגם חיפוש של התסמין בפורומים ובמדריכי תיקון.</li>
+      <li><b>החלטה:</b> מודל השפה מצליב את המקורות וקובע את החלק. אם התיאור לא ברור הוא שואל שאלת הבהרה אחת.</li>
+      <li><b>חיפוש חלק:</b> 4 חיפושים במקביל בעברית ובאנגלית. הסוכן פותח כל דף ובודק שזה מוצר בודד שמזכיר את החלק ואת הדגם, ומחלץ מחיר.</li>
+      <li><b>תוצאה:</b> כפתור שפותח ישר את דף המוצר המומלץ, וטבלה של דפי מוצר נוספים. שמירה לרשימת החלקים רק אחרי אישור.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>ארבעת הכלים של הסוכן</h2>
+    <div class="grid">
+      <div class="card"><b>אבחון תקלה</b><code>diagnose_fault</code><p>מאגר תקלות נפוצות + חיפוש התסמין ברשת.</p></div>
+      <div class="card"><b>פענוח מספר שלדה</b><code>decode_vin</code><p>יצרן, דגם, שנה ומנוע מ-VIN, דרך שירות NHTSA החינמי.</p></div>
+      <div class="card"><b>חיפוש חלק</b><code>search_parts_online</code><p>מוצא דפי מוצר, פותח ובודק אותם, ומדרג.</p></div>
+      <div class="card"><b>שמירה לרשימה</b><code>save_part_to_list</code><p>הפעולה היחידה שכותבת. רצה רק אחרי "אשר".</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>תוצאות ההערכה</h2>
+    <p>35 שאלות קבועות: תקלות מהמאגר, מקרי קצה, תקלות שלא במאגר, שאלות שדורשות הבהרה, שאלות מחוץ לתחום, וניסיון הזרקת פרומפט.
+       כל שאלה בשיחה חדשה. ההצלחה נבדקת בקוד, עם רווח סמך וילסון 95%.</p>
+    <!-- TODO: fill in from eval/results/ after running both models -->
+    <table>
+      <tr><th>מודל</th><th>הצלחות</th><th>שיעור הצלחה</th><th>רווח וילסון 95%</th><th>בקשות לריצה (M)</th></tr>
+      <tr><td>GPT-OSS 20B</td><td>— / 35</td><td>—</td><td>[—, —]</td><td>—</td></tr>
+      <tr><td>GPT-OSS 120B</td><td>— / 35</td><td>—</td><td>[—, —]</td><td>—</td></tr>
+    </table>
+    <p class="note">הכשל העיקרי שמצאנו ותיקנו: המודל שאל את אותה שאלת הבהרה שוב ושוב ולא חיפש חלק. הפתרון: מגבלה של שאלה אחת, שנאכפת גם בקוד.</p>
+  </section>
+
+  <section>
+    <h2>בטיחות ואבטחה</h2>
+    <ul class="safe">
+      <li>מפתח ה-API נשמר ב-Secrets ובקובץ <code>.env</code> שלא נכנס ל-Git.</li>
+      <li>תוצאות מהאינטרנט הן תוכן לא מהימן: הסוכן לא מבצע הוראות שנמצאות בהן (נבדק בניסיון הזרקה).</li>
+      <li>הפעולה היחידה שכותבת היא שמירה לקובץ מקומי, ורק אחרי אישור של המשתמש, ורק לקישור שהחיפוש מצא.</li>
+      <li>הסוכן פותח רק אתרים ציבוריים, לא כתובות מקומיות.</li>
+      <li>בתקלות בלמים, היגוי ומתלים מוצגת אזהרה לבדוק את הרכב במוסך לפני נסיעה. האבחון הוא הערכה ולא תחליף למכונאי.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <!-- TODO: names of the group members -->
+    פרויקט גמר בקורס Vibe Coding: תכנות בסיוע בינה מלאכותית · אוניברסיטת אריאל · 2027 · מגישים: שם ושם
+  </div>
+</footer>
+</body>
+</html>
