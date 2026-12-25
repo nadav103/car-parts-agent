@@ -1,4 +1,6 @@
 """Streamlit app: find the fault and the right part for your car.   Run: streamlit run app.py"""
+import re
+
 import pandas as pd
 import streamlit as st
 
@@ -51,9 +53,15 @@ def last_result(steps, tool):
     return None
 
 
+WAITING = "הכנתי את החלק לשמירה. כדי לשמור אותו ברשימה, לחצו \"אשר\" למטה."
+
+
 def show_turn(item, idx):
     """Show one answer of the agent: text, diagnosis, links, approvals, steps."""
-    st.markdown(item["content"])
+    text = item["content"]
+    if item.get("pending") and not item.get("decided") and "נשמר" in text:
+        text = WAITING                     # the model said "saved" before the user approved: not true yet
+    st.markdown(text)
     diag = last_result(item.get("steps"), "diagnose_fault")
     if diag and diag.get("matches"):
         top = diag["matches"][0]
@@ -154,7 +162,7 @@ with st.sidebar:
     if PARTS_LIST.exists():
         saved = pd.read_csv(PARTS_LIST)
         st.subheader(f"רשימת החלקים שלי ({len(saved)})")
-        st.dataframe(saved[["part", "car"]], hide_index=True)
+        st.dataframe(saved[["part", "car"]].rename(columns={"part": "חלק", "car": "רכב"}), hide_index=True)
     st.caption("האבחון הוא הערכה כללית ולא תחליף לבדיקה במוסך. בתקלות בלמים, היגוי ומתלים כדאי להיבדק לפני נסיעה.")
 
 # ---------------- main
@@ -198,7 +206,7 @@ if not ss.chat:
             st.warning("צריך למלא לפחות את הרכב ואת תיאור הבעיה.")
         else:
             fixed = normalize_car(car)
-            car_name = car_label(fixed) if fixed["make_en"] else car.strip()
+            car_name = car_label(fixed) if fixed["make_en"] and fixed["model_en"] else car.strip()
             if fixed["fixed"]:
                 ss.note = f"תיקנתי את שם הרכב: \"{car.strip()}\" ← {car_name}"
             ss.last_car = " ".join(x for x in (car_name, year.strip()) if x)
@@ -221,7 +229,8 @@ for i, item in enumerate(ss.chat):
         if item["role"] == "assistant":
             show_turn(item, i)
         else:
-            st.markdown(item["content"].replace("\n", "  \n"))
+            shown = re.sub(r"\n?\(?שוק לחיפוש חלקים: \w+\)?", "", item["content"]).strip()
+            st.markdown(shown.replace("\n", "  \n"))
 
 hint = ("שאלת המשך, למשל: \"זה לשנת 2012\" או \"תשמור לי את הקישור הראשון\"" if ss.chat
         else "או כתבו בחופשיות, למשל: \"יש לי קורולה 2016 והבלמים חורקים\"")

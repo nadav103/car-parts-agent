@@ -679,6 +679,14 @@
     ]
    },
    {
+    "model_en": "Accord",
+    "model_he": "אקורד",
+    "aliases": [
+     "accord",
+     "אקורד"
+    ]
+   },
+   {
     "model_en": "Jazz",
     "model_he": "ג'אז",
     "aliases": [

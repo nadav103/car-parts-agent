@@ -267,3 +267,12 @@ def test_other_spelling_of_model_is_exact_match():     # seen in the demo video:
     html = PRODUCT_HTML.replace("שברולט מליבו", "שברולט מאליבו")
     r = search_parts_online("צופר", "שברולט", "מליבו", None, "IL", search_fn=stub(RAW[1:2]), fetch_fn=lambda u: html)
     assert r["results"][0]["match"] == "exact"
+
+
+@pytest.mark.parametrize("text", ["בלמים חורקים", "הבלמים חורקים כשאני עוצר"])   # the app's own example button
+def test_squeaking_brakes_found_in_knowledge_base(text):
+    assert top(diagnose_fault(text)) == "brake_pads"
+
+
+def test_honda_accord_is_known():
+    assert car_label(normalize_car("הונדה אקורד"), "en") == "Honda Accord"
