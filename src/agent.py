@@ -59,7 +59,8 @@ RETRY_HINT = ("Your last tool call had a wrong format. Call tools only with the 
 
 def _is_tool_format_error(e):
     text = str(e).lower()
-    return "tool_use_failed" in text or "tool call validation" in text or "failed to call a function" in text
+    return any(k in text for k in ("tool_use_failed", "tool call validation", "failed to call a function",
+                                    "parsing failed", "failed_generation"))
 
 
 def _short(e):
