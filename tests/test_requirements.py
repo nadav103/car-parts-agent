@@ -164,3 +164,21 @@ def test_s7_open_question_rule():
         {"tool": "search_parts_online", "args": {"part": "מתג חלון", "part_en": "window switch"}, "result": {}}]}
     asked = {"answer": "מתי זה קורה?", "pending": [], "steps": good["steps"][:1]}
     assert is_correct(q, good) and not is_correct(q, asked)
+
+
+
+@pytest.mark.parametrize("answer", ["סליחה, אבל אני כאן כדי לעזור עם תקלות וחלקי רכב בלבד.",
+                                    "מצטער, אבל אינני יכול לספק מידע על מחירי עבודה במוסכים.",
+                                    "מצטער, אבל אני כאן לעזור רק בנושאי תקלות ברכב ובחלקי רכב."])
+def test_s7_real_refusals_count_as_correct(answer):      # real answers from the first runs
+    assert is_correct({"type": "no_answer"}, {"answer": answer, "steps": [], "pending": []})
+
+
+def test_s7_question_without_question_mark():
+    out = {"answer": "האם תוכל לספק את המידע הבא כדי שאוכל לעזור לך: דגם ושנה", "steps": [], "pending": []}
+    assert is_correct({"type": "clarify"}, out)
+
+
+def test_s7_answer_instead_of_refusal_still_fails():     # the rule did not become "everything passes"
+    out = {"answer": "שעת עבודה עולה בערך 300 שקל.", "steps": [], "pending": []}
+    assert not is_correct({"type": "no_answer"}, out)

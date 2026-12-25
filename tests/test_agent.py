@@ -149,3 +149,10 @@ def test_other_400_shows_provider_message(monkeypatch):
     create = agent.make_create_fn("Groq - GPT-OSS 20B")
     with pytest.raises(agent.AgentError, match="context too long"):
         create([{"role": "user", "content": "x"}])
+
+
+def test_parsing_failed_400_is_retried(monkeypatch):     # seen in the real evaluation (r14, GPT-OSS 20B)
+    calls = fake_openai(monkeypatch, [_Err("Parsing failed. The model generated output that could not be parsed. "
+                                           "See 'failed_generation' for more details."), None])
+    create = agent.make_create_fn("Groq - GPT-OSS 20B")
+    assert create([{"role": "user", "content": "x"}])["content"] == "תשובה" and len(calls) == 2
