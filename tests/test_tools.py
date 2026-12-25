@@ -255,3 +255,15 @@ def test_car_not_in_list_is_searched_as_typed(make, model):     # bug: "פורש
     r = search_parts_online("צופר", make, model, None, "IL", search_fn=stub([]))
     assert r["car_searched"] == f"{make} {model}" and r["car_name_fixed"] is False
     assert r["queries"][0] == f"צופר {make} {model}"
+
+
+def test_zero_price_is_not_shown():                    # seen in the demo video: "0 ₪"
+    html = PRODUCT_HTML.replace('"price": "149"', '"price": "0.00"')
+    r = search_parts_online("צופר", "שברולט", "מליבו", None, "IL", search_fn=stub(RAW[1:2]), fetch_fn=lambda u: html)
+    assert r["results"][0]["price"] is None
+
+
+def test_other_spelling_of_model_is_exact_match():     # seen in the demo video: the shop wrote "מאליבו"
+    html = PRODUCT_HTML.replace("שברולט מליבו", "שברולט מאליבו")
+    r = search_parts_online("צופר", "שברולט", "מליבו", None, "IL", search_fn=stub(RAW[1:2]), fetch_fn=lambda u: html)
+    assert r["results"][0]["match"] == "exact"

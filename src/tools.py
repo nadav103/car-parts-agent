@@ -294,7 +294,14 @@ def _read_page(html):
         price = pm.group(0).strip() if pm else None
     cart = any(w in text.lower() for w in CART_WORDS)
     return {"heading": (h1 or title)[:150], "title": title, "structured": structured, "cart": cart,
-            "price": price, "text": text}
+            "price": _real_price(price), "text": text}
+
+
+def _real_price(price):
+    """A shop that shows 0 did not list a price: show nothing instead of "0 ₪"."""
+    if not price or not re.search(r"[1-9]", str(price)):
+        return None
+    return str(price).strip()
 
 
 def _has(words, text):
@@ -350,6 +357,10 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
 
     part_words = {"he": _clean(part_he).split()[:1], "en": part_en.lower().split()[-1:]}   # head noun
     model_words = [w for w in (car["model_he"], car["model_en"]) if w] or [str(model)]
+    for c in CARS:                     # every spelling of the model counts: shops write "מאליבו" for "מליבו"
+        for m in c["models"]:
+            if car["model_en"] and m["model_en"] == car["model_en"]:
+                model_words += m["aliases"]
     says_part = lambda t: _has(part_words["he"], t) or _has(part_words["en"], t)
     says_model = lambda t: any(_has([w], t) for w in model_words)
 
@@ -363,7 +374,7 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
         seen.add(url)
         title, body = (r.get("title") or "")[:150], (r.get("body") or "")[:300]
         price = PRICE.search(f"{title} {body}")
-        c = {"title": title, "url": url, "domain": domain, "price": price.group(0).strip() if price else None,
+        c = {"title": title, "url": url, "domain": domain, "price": _real_price(price.group(0)) if price else None,
              "israeli_site": domain.endswith(".il"), "checked": False,
              "part_in_title": says_part(title), "model_in_title": says_model(title)}
         c["pre"] = (3 * c["part_in_title"] + 2 * c["model_in_title"] + 2 * bool(PRODUCT_URL.search(url))
