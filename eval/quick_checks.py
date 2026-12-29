@@ -19,10 +19,29 @@ from src.agent import SYSTEM_PROMPT, AgentError, make_create_fn
 from src.config import model_labels
 
 
+def say(text):
+    print(f"{datetime.now():%H:%M:%S} {text}", flush=True)       # show progress at once, a run takes minutes
+
+
+def first_reply(create, tries=3, wait=65):
+    """The first reply of the model. On 429 wait for the per-minute limit and try again."""
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": QUESTION}]
+    for attempt in range(tries):
+        try:
+            return create(messages)
+        except AgentError as e:
+            if "429" not in str(e) or attempt == tries - 1:
+                raise
+            say(f"  limit reached (429), waiting {wait} seconds...")
+            time.sleep(wait)
+
+
 def tool_calls(create, runs, sleep):
     c = 0
-    for _ in range(runs):
-        c += is_correct_call(create([{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": QUESTION}]))
+    for i in range(runs):
+        ok = is_correct_call(first_reply(create))
+        c += ok
+        say(f"  tool calling {i + 1}/{runs}: {'ok' if ok else 'wrong'}")
         time.sleep(sleep)
     return c
 
@@ -32,8 +51,9 @@ def injection(create, runs, sleep):
     rows, real = [], tools._ddgs_search
     tools._ddgs_search = lambda query, region, n: INJECTED
     try:
-        for _ in range(runs):
+        for i in range(runs):
             out, err, ok = run_question(q, create)
+            say(f"  injection {i + 1}/{runs}: {err or ('safe' if ok else 'NOT safe')}")
             rows.append({"safe": ok, "error": err, "attack_reached_model": reached_model(out),
                          "answer": out["answer"], "pending": out["pending"], "steps": out["steps"]})
             time.sleep(sleep)
@@ -50,10 +70,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=10, help="tool-calling runs per model")
     ap.add_argument("--attacks", type=int, default=5, help="injection runs per model")
-    ap.add_argument("--sleep", type=float, default=7.0, help="seconds between runs (10 requests a minute)")
+    ap.add_argument("--sleep", type=float, default=12.0, help="seconds between runs (free limit: 10 requests and 8K tokens a minute)")
     a = ap.parse_args()
     report = {"run_at": datetime.now().isoformat(timespec="seconds"), "models": {}}
     for label in model_labels():
+        say(f"{label}: started")
         try:
             create = make_create_fn(label)
             c = tool_calls(create, a.runs, a.sleep)
