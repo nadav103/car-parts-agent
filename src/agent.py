@@ -7,6 +7,8 @@ The write tool (save_part_to_list) is never run here: it is checked and returned
 and the app runs it only after the user presses "approve".
 """
 import json
+import re
+from urllib.parse import unquote
 
 from .config import MAX_STEPS, TEMPERATURE, get_model
 from .tools import TOOL_FUNCTIONS, TOOL_SCHEMAS, WRITE_TOOLS, validate_part
@@ -27,7 +29,8 @@ Rules:
    "יש בעיה ברכב"), or the matches are "ambiguous". Never ask more than one question in a conversation.
 3. If the user gave a VIN, call decode_vin. If it fails, continue with the car the user typed.
 4. Then call search_parts_online for the part (Hebrew in part, English in part_en), the car and market.
-   Only give links that search_parts_online returned. Never invent URLs or prices.
+   Only give links that search_parts_online returned. Never invent URLs or prices, and never name a shop
+   or a site that no tool returned.
    Results with match "exact" are product pages that the app opened and checked: recommend the best one
    (shop and price). For match "part", say that the car model is not written on the page and the fit
    should be checked. If there are no results, say that no product page was found and point to other_sites.
@@ -51,6 +54,39 @@ ALREADY_ASKED = ("Note from the app: you already asked the user a clarifying que
 def asked_before(history):
     """True if an earlier answer of the agent in this conversation was a question."""
     return any(m["role"] == "assistant" and "?" in (m.get("content") or "") for m in history)
+
+
+# A web address in an answer: optional https://, a domain, an optional path (may be in Hebrew).
+SITE = re.compile(r"(?:https?://)?(?:[a-z0-9\u2010\u2011-]+\.)+(?:com|net|org|il|shop|store|eu|uk|de|example)"
+                  r"(?![a-z0-9-])(?:[/?#][^\s)\]>\"*]*)?", re.I)
+UNKNOWN_SITE_NOTE = "הערת המערכת: הוסרה מהתשובה כתובת של אתר שלא הגיעה מהחיפוש. יש להיעזר רק בקישורים שהאפליקציה מציגה."
+
+
+def _plain(text):
+    """The same address in one form: no %D7 codes, no special hyphens, lower case."""
+    return re.sub("[\u2010\u2011]", "-", unquote(text)).lower()
+
+
+def _domain(site):
+    return re.sub(r"^(https?://)?(www\.)?", "", site).split("/")[0].split("?")[0].split("#")[0]
+
+
+def remove_unknown_sites(answer, sources):
+    """Code-level guard: remove web addresses that are not in sources (the tool results and the conversation)."""
+    known = _plain(sources)
+    domains = {_domain(m.group()) for m in SITE.finditer(known)}
+
+    def is_known(site):
+        site = _plain(site).rstrip(".,;:/")
+        has_path = "/" in site.split("://")[-1]
+        return site in known if has_path else _domain(site) in domains
+
+    clean = re.sub(r"\[([^\]]*)\]\(([^)\s]*)\)",
+                   lambda m: m.group() if is_known(m.group(2)) else m.group(1), answer)
+    clean = SITE.sub(lambda m: m.group() if is_known(m.group()) else "", clean)
+    if clean == answer:
+        return answer
+    return re.sub(r" ?(\(\s*\)|<\s*>)", "", clean).strip() + "\n\n" + UNKNOWN_SITE_NOTE
 
 
 RETRY_HINT = ("Your last tool call had a wrong format. Call tools only with the standard tool-call format and "
@@ -160,7 +196,8 @@ def run_agent(history, create_fn, seen_urls=None):
     for n in range(1, MAX_STEPS + 1):
         msg = create_fn(messages)
         if not msg["tool_calls"]:
-            return {"answer": msg["content"].strip(), "steps": steps, "pending": pending,
+            sources = json.dumps([steps, list(history), sorted(seen_urls)], ensure_ascii=False)
+            return {"answer": remove_unknown_sites(msg["content"].strip(), sources), "steps": steps, "pending": pending,
                     "requests": n, "stopped": "answer"}
         messages.append({"role": "assistant", "content": msg["content"], "tool_calls": msg["tool_calls"]})
         for call in msg["tool_calls"]:

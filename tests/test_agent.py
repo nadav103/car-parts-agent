@@ -4,7 +4,7 @@ import json
 import pytest
 
 from src import agent, tools
-from src.agent import run_agent
+from src.agent import UNKNOWN_SITE_NOTE, remove_unknown_sites, run_agent
 
 
 def call(name, args, i=1):
@@ -167,3 +167,34 @@ def test_null_optional_arguments_are_accepted():      # seen in quick_checks: 40
     args, result, _ = agent.run_tool("search_parts_online", '{"part": "רפידות בלם", "make": "הונדה", "model": "ג\'אז", '
                                      '"market": "IL", "year": null, "part_en": null}', set())
     assert "error" not in result and "year" not in args
+
+
+def test_invented_site_is_removed_from_answer():      # seen in quick_checks: 120B named sites no tool returned
+    model = fake_model([
+        {"content": "", "tool_calls": [call("search_parts_online", {"part": "רפידות בלם", "make": "הונדה",
+                                                                    "model": "ג'אז", "market": "IL"})]},
+        {"content": "אפשר לחפש ב-**אוטו-פרטס** (autoparts.co.il) או ב-https://shop.example/pads", "tool_calls": []},
+    ])
+    answer = run_agent([{"role": "user", "content": "x"}], model)["answer"]
+    assert "autoparts.co.il" not in answer and "()" not in answer
+    assert "https://shop.example/pads" in answer and answer.endswith(UNKNOWN_SITE_NOTE)
+
+
+@pytest.mark.parametrize("site", ["https://shop.co.il/חלק-1", "https://www.shop.co.il/%D7%97%D7%9C%D7%A7-1",
+                                  "shop.co.il", "[חנות](https://shop.co.il/חלק-1)"])
+def test_known_site_stays_in_answer(site):
+    answer = f"קישור: {site}."
+    sources = "https://shop.co.il/חלק-1 https://www.shop.co.il/חלק-1"
+    assert remove_unknown_sites(answer, sources) == answer
+
+
+@pytest.mark.parametrize("site", ["https://shop.co.il/other", "op.co.il", "[חנות](https://fake.com/a)"])
+def test_unknown_address_is_removed(site):
+    clean = remove_unknown_sites(f"קישור: {site}", "https://shop.co.il/part")
+    assert site not in clean and "http" not in clean
+
+
+def test_link_from_an_earlier_turn_stays():
+    model = fake_model([{"content": "הקישור: https://shop.example/pads", "tool_calls": []}])
+    out = run_agent([{"role": "user", "content": "מה היה הקישור?"}], model, {"https://shop.example/pads"})
+    assert out["answer"] == "הקישור: https://shop.example/pads"

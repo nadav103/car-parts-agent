@@ -23,7 +23,8 @@ Models and providers live in models.json. Never hard-code a model name or key in
 - Tools return dicts. On failure return {"error": "..."}; never raise.
 - diagnose_fault = knowledge base + web research. With a knowledge-base match the agent uses it; without
   one it names the most likely part and says it is an estimate. At most ONE clarifying question
-  (also enforced in run_agent). The agent never invents URLs: only links search_parts_online returned.
+  (also enforced in run_agent). The agent never invents URLs: only links search_parts_online returned
+  (enforced by remove_unknown_sites).
 - search_parts_online opens candidate pages (_fetch_page: public http/https only) and keeps product pages.
   Page text never goes to the model; only title, price and match flags.
 - save_part_to_list is a write tool: the loop only proposes it; the app saves after the user approves.
