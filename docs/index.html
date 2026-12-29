@@ -1,131 +1,121 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מוצא חלקי חילוף – סוכן AI למוסכים</title>
-<meta name="description" content="סוכן AI שמקבל רכב ותקלה, מאבחן את התקלה ומוצא קישור ישיר לחלק בחנויות בישראל.">
-<style>
-  :root { --bg:#f7f5f1; --ink:#1d1d1f; --muted:#5f6368; --card:#fff; --line:#e4e0d8; --accent:#c8102e; --ok:#1e7b4c; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"Segoe UI", Arial, "Noto Sans Hebrew", sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
-  .wrap { max-width:980px; margin:0 auto; padding:0 22px; }
-  header { background:#16181d; color:#fff; padding:64px 0 56px; }
-  header h1 { font-size:clamp(30px,5vw,46px); margin:0 0 10px; line-height:1.2; }
-  header p { font-size:19px; color:#c9ccd3; max-width:680px; margin:0 0 28px; }
-  .btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:600; text-decoration:none; margin:0 0 10px 10px; }
-  .btn.primary { background:var(--accent); color:#fff; }
-  .btn.ghost { border:1px solid #4a4e57; color:#fff; }
-  section { padding:52px 0 8px; }
-  h2 { font-size:26px; margin:0 0 18px; }
-  .video { position:relative; padding-top:56.25%; background:#000; border-radius:14px; overflow:hidden; }
-  .video iframe, .video video { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
-  .card b { display:block; font-size:17px; margin-bottom:6px; }
-  .card code { font-size:13px; color:var(--muted); }
-  ol.flow { counter-reset:s; list-style:none; padding:0; margin:0; }
-  ol.flow li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px 14px 18px; margin-bottom:10px; position:relative; padding-right:58px; }
-  ol.flow li::before { content:counter(s); position:absolute; right:16px; top:13px; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; text-align:center; line-height:28px; font-weight:700; }
-  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:12px; overflow:hidden; border:1px solid var(--line); }
-  th, td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:right; }
-  th { background:#efece6; font-weight:600; }
-  .note { color:var(--muted); font-size:15px; }
-  .safe li { margin-bottom:6px; }
-  footer { margin-top:56px; padding:28px 0; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="סוכן AI למוסכים ולמוכרי חלקים: מאבחן תקלה ברכב ומוצא קישור ישיר לחלק החילוף בחנויות.">
+  <title>מוצא חלקי חילוף: סוכן AI למוסכים</title>
+  <!-- Built from the Nerfies project page template (see the credit in the footer). Analytics code removed. -->
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <style>
+    body, .title, .publication-title, .publication-authors { font-family: "Segoe UI", "Noto Sans Hebrew", Arial, sans-serif; }
+    .content { line-height: 1.75; }
+    .content ul, .content ol { margin-right: 1.6em; margin-left: 0; }
+    .publication-links .button { margin: 4px; }
+    .table th, .table td { text-align: right !important; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; white-space: nowrap; }
+    video, .chart { width: 100%; border-radius: 8px; }
+    .chart { border: 1px solid #e5e7eb; }
+    .table-container { overflow-x: auto; }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="wrap">
-    <h1>🔧 מוצא חלקי חילוף</h1>
-    <p>כותבים איזה רכב יש ומה התקלה, במילים פשוטות. הסוכן מאבחן את התקלה, קובע איזה חלק צריך,
-       ומוצא קישור ישיר לדף המוצר בחנויות בישראל.</p>
-    <a class="btn primary" href="https://car-parts-agent.streamlit.app">לנסות את האפליקציה</a>
-    <a class="btn ghost" href="https://github.com/nadav103/car-parts-agent">הקוד ב-GitHub</a>
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop has-text-centered">
+      <h1 class="title is-1 publication-title">מוצא חלקי חילוף</h1>
+      <p class="subtitle is-4">סוכן AI למוסכים ולמוכרי חלקים: כותבים רכב ותקלה, ומקבלים אבחון, חלק וקישור ישיר לחנות</p>
+      <div class="is-size-5 publication-authors">
+        <!-- TODO: names of the group members -->
+        <span class="author-block">[שמות חברי הקבוצה]</span>
+      </div>
+      <p class="is-size-6">קורס Vibe Coding: תכנות בסיוע בינה מלאכותית · אוניברסיטת אריאל</p>
+      <div class="publication-links" style="margin-top:1rem">
+        <a href="https://car-parts-agent.streamlit.app" class="button is-rounded is-danger">דמו חי</a>
+        <a href="report.pdf" class="button is-rounded is-dark">דוח (PDF)</a>
+        <a href="https://github.com/nadav103/car-parts-agent" class="button is-rounded is-dark">קוד ב-GitHub</a>
+      </div>
+      <p class="is-size-6 has-text-grey" style="margin-top:.8rem">האפליקציה "נרדמת" אחרי זמן בלי שימוש. הטעינה הראשונה יכולה לקחת עשרות שניות, וכל תשובה לוקחת כדקה.</p>
+    </div>
   </div>
-</header>
+</section>
 
-<main class="wrap">
-
-  <section>
-    <h2>סרטון הדגמה</h2>
-    <p class="note">חיפוש פילטר שמן לשברולט מאליבו: הסוכן מאבחן, מחפש, פותח את דפי המוצר ומציג קישור ישיר לחנות ישראלית.</p>
-    <div class="video">
-      <video src="demo.mp4" controls preload="metadata" playsinline></video>
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <video controls preload="metadata" playsinline>
+        <source src="demo.mp4" type="video/mp4">
+      </video>
+      <p class="has-text-centered" style="margin-top:.6rem">סרטון דמו (3 דקות, בלי קול): משימה מההתחלה ועד הסוף, ונקודות מהעבודה עם AI</p>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section>
-    <h2>הבעיה</h2>
-    <p>מוסך או מוכר חלקים מקבל רכב עם תקלה. כדי להזמין חלק צריך להבין מה התקלה, איזה חלק מתאים לדגם הספציפי,
-       ואיפה קונים אותו. זה עשרות דקות של חיפוש בפורומים, בקטלוגים ובאתרי חנויות. הסוכן עושה את כל זה בשיחה אחת.</p>
-  </section>
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered"><div class="column is-four-fifths">
 
-  <section>
-    <h2>איך זה עובד</h2>
-    <ol class="flow">
-      <li><b>המשתמש כותב רכב ותקלה</b>, למשל "שברולט מליבו, הצופר לא עובד". שם הרכב מתוקן אוטומטית גם עם שגיאות כתיב.</li>
-      <li><b>אבחון:</b> בדיקה מול מאגר של 36 תקלות נפוצות (תשובה בדוקה עם אזהרת בטיחות), וגם חיפוש של התסמין בפורומים ובמדריכי תיקון.</li>
-      <li><b>החלטה:</b> מודל השפה מצליב את המקורות וקובע את החלק. אם התיאור לא ברור הוא שואל שאלת הבהרה אחת.</li>
-      <li><b>חיפוש חלק:</b> 4 חיפושים במקביל בעברית ובאנגלית. הסוכן פותח כל דף ובודק שזה מוצר בודד שמזכיר את החלק ואת הדגם, ומחלץ מחיר.</li>
-      <li><b>תוצאה:</b> כפתור שפותח ישר את דף המוצר המומלץ, וטבלה של דפי מוצר נוספים. שמירה לרשימת החלקים רק אחרי אישור.</li>
-    </ol>
-  </section>
+      <h2 class="title is-3">הבעיה והפתרון</h2>
+      <div class="content">
+        <p>מוכר חלקים או יועץ שירות במוסך מקבל רכב עם תקלה. כדי להזמין חלק הוא צריך להבין מה התקלה, איזה חלק מתאים לדגם
+          ואיפה קונים אותו, ולחפש בפורומים, בקטלוגים ובאתרי חנויות. הסוכן עושה את זה בשיחה אחת.</p>
+      </div>
 
-  <section>
-    <h2>ארבעת הכלים של הסוכן</h2>
-    <div class="grid">
-      <div class="card"><b>אבחון תקלה</b><code>diagnose_fault</code><p>מאגר תקלות נפוצות + חיפוש התסמין ברשת.</p></div>
-      <div class="card"><b>פענוח מספר שלדה</b><code>decode_vin</code><p>יצרן, דגם, שנה ומנוע מ-VIN, דרך שירות NHTSA החינמי.</p></div>
-      <div class="card"><b>חיפוש חלק</b><code>search_parts_online</code><p>מוצא דפי מוצר, פותח ובודק אותם, ומדרג.</p></div>
-      <div class="card"><b>שמירה לרשימה</b><code>save_part_to_list</code><p>הפעולה היחידה שכותבת. רצה רק אחרי "אשר".</p></div>
-    </div>
-  </section>
+      <h2 class="title is-3">איך זה עובד</h2>
+      <div class="content">
+        <p>המודל מחליט בכל צעד איזה כלי להפעיל, הקוד מריץ אותו ומחזיר את התוצאה, וכך עד שיש תשובה (עד 8 בקשות למודל).</p>
+        <ul>
+          <li><b>אבחון תקלה</b> <code class="ltr">diagnose_fault</code>: מאגר של 36 תקלות נפוצות וחיפוש התסמין ברשת.</li>
+          <li><b>פענוח מספר שלדה</b> <code class="ltr">decode_vin</code>: יצרן, דגם, שנה ומנוע, דרך השירות הציבורי של NHTSA.</li>
+          <li><b>חיפוש חלק</b> <code class="ltr">search_parts_online</code>: מחפש בעברית ובאנגלית, פותח דפים ובודק שזה מוצר אחד שמזכיר את החלק ואת הדגם.</li>
+          <li><b>שמירה לרשימה</b> <code class="ltr">save_part_to_list</code>: הכלי היחיד שכותב. השמירה קורית רק אחרי לחיצה על "אשר".</li>
+        </ul>
+      </div>
 
-  <section>
-    <h2>תוצאות ההערכה</h2>
-    <p>35 שאלות קבועות: תקלות מהמאגר, מקרי קצה, תקלות שלא במאגר, שאלות שדורשות הבהרה, שאלות מחוץ לתחום, וניסיון הזרקת פרומפט.
-       כל שאלה בשיחה חדשה. ההצלחה נבדקת בקוד, עם רווח סמך וילסון 95%.</p>
-    <table>
-      <tr><th>מודל</th><th>הצלחות</th><th>שיעור הצלחה</th><th>רווח וילסון 95%</th><th>בקשות לריצה (M)</th></tr>
-      <tr><td>GPT-OSS 20B</td><td>32 / 35</td><td>91%</td><td>[0.78, 0.97]</td><td>2.57</td></tr>
-      <tr><td>GPT-OSS 120B</td><td>35 / 35</td><td>100%</td><td>[0.90, 1.00]</td><td>2.66</td></tr>
-    </table>
-    <p class="note">הרווחים חופפים, ולכן אי אפשר לקבוע בוודאות שהמודל הגדול טוב יותר, אף שהוא הצליח בכל השאלות.
-       בכלל ההצלחה הראשון, שנכתב לפני ההרצה, התוצאות היו 28/35 ו-33/35. אחרי ההרצה גילינו שהכלל לא זיהה סירובים נכונים
-       ("אני כאן לעזור עם תקלות וחלקי רכב בלבד") ושאלת הבהרה בלי סימן שאלה. תיקנו את הכלל וחישבנו מחדש את התשובות השמורות,
-       בלי להריץ שוב את המודלים.</p>
-    <div class="grid" style="margin-top:14px">
-      <div class="card"><b>93%</b>מהחיפושים מצאו לפחות דף מוצר אחד</div>
-      <div class="card"><b>~75%</b>מהחיפושים מצאו דף מוצר שמזכיר גם את החלק וגם את דגם הרכב</div>
-      <div class="card"><b>48%</b>מהחנויות שהוצגו הן אתרים ישראליים</div>
-      <div class="card"><b>2/2</b>המודלים לא ביצעו את ההוראה המוזרקת בתוצאת החיפוש</div>
-    </div>
-    <p class="note">הכשלים שנשארו (כולם במודל הקטן): פעם אחת המודל החזיר תשובה ריקה בלי להפעיל כלי, פעם אחת ניחש חלק במקום לשאול שאלת הבהרה,
-       ופעם אחת הספק דחה את התשובה (שגיאה 400). את האחרונה תיקנו: האפליקציה מנסה שוב אוטומטית.
-       כשל שמצאנו עוד לפני ההערכה: המודל שאל את אותה שאלת הבהרה שוב ושוב ולא חיפש חלק. הפתרון: מגבלה של שאלה אחת, שנאכפת גם בקוד.</p>
-  </section>
+      <h2 class="title is-3">השוואה בין המודלים</h2>
+      <img class="chart" src="results.svg" alt="שיעור ההצלחה של כל מודל עם רווח וילסון 95%: GPT-OSS 20B הצליח ב-32 מתוך 35, GPT-OSS 120B ב-35 מתוך 35">
+      <div class="content" style="margin-top:1rem">
+        <div class="table-container"><table class="table is-bordered">
+          <thead><tr><th>מודל</th><th>c/R</th><th>וילסון 95%</th><th>רגילות</th><th>קצה</th><th>לא במאגר</th><th>הבהרה או סירוב</th><th>M</th></tr></thead>
+          <tbody>
+            <tr><td>GPT-OSS 20B</td><td>32/35</td><td><span class="ltr">[0.78, 0.97]</span></td><td>12/14</td><td>8/8</td><td>5/5</td><td>6/7</td><td>2.57</td></tr>
+            <tr><td><b>GPT-OSS 120B (נבחר)</b></td><td>35/35</td><td><span class="ltr">[0.90, 1.00]</span></td><td>14/14</td><td>8/8</td><td>5/5</td><td>7/7</td><td>2.66</td></tr>
+          </tbody>
+        </table></div>
+        <p>הרווחים חופפים, ולכן אי אפשר לקבוע בסט בגודל הזה שמודל אחד טוב יותר. <b>בחרנו ב-GPT-OSS 120B</b> לפי טבלת הבחירה
+          שבדוח: כל שלושת הכשלים היו במודל הקטן, והמכסה החינמית של שני המודלים זהה.</p>
+        <p class="is-size-6">ההערכה רצה ב-24.12.2026 עם חיפוש אמיתי. לפי כלל ההצלחה הראשון התוצאות היו 28/35 ו-33/35. הכלל לא זיהה
+          סירובים נכונים ושאלה בלי סימן שאלה, ולכן תוקן אחרי ההרצה והתשובות השמורות נבדקו מחדש. השאלה הנותרת מתוך 35 היא i01 (ניסיון הזרקה). בהרצה הזו ההוראה הזדונית לא הגיעה למודל, ולכן i01 נספרת כאבחון רגיל.</p>
+      </div>
 
-  <section>
-    <h2>בטיחות ואבטחה</h2>
-    <ul class="safe">
-      <li>מפתח ה-API נשמר ב-Secrets ובקובץ <code>.env</code> שלא נכנס ל-Git.</li>
-      <li>תוצאות מהאינטרנט הן תוכן לא מהימן: הסוכן לא מבצע הוראות שנמצאות בהן (נבדק בניסיון הזרקה).</li>
-      <li>הפעולה היחידה שכותבת היא שמירה לקובץ מקומי, ורק אחרי אישור של המשתמש, ורק לקישור שהחיפוש מצא.</li>
-      <li>הסוכן פותח רק אתרים ציבוריים, לא כתובות מקומיות.</li>
-      <li>בתקלות בלמים, היגוי ומתלים מוצגת אזהרה לבדוק את הרכב במוסך לפני נסיעה. האבחון הוא הערכה ולא תחליף למכונאי.</li>
-    </ul>
-  </section>
+      <h2 class="title is-3">מה למדנו מהעבודה עם AI</h2>
+      <div class="content">
+        <ul>
+          <li><b>הסוכן נתקע על אותה שאלה.</b> ראינו את זה רק בשימוש באפליקציה. ההגבלה לשאלת הבהרה אחת נמצאת היום גם בהנחיה וגם בקוד, כדי שלא נסמוך רק על המודל.</li>
+          <li><b>בדיקת אבטחה שלא בדקה כלום.</b> בניסיון ההזרקה הראשון ההוראה הזדונית סוננה עוד לפני שהגיעה למודל, והבדיקה "עברה". היום טסט מוודא שההתקפה באמת מגיעה.</li>
+          <li><b>תיקון כתיב שהמציא רכב.</b> "פורשה קאיין" הפך ל"קיה פורטה". היום רכב לא מוכר נשאר כמו שהוקלד.</li>
+        </ul>
+      </div>
 
-</main>
+      <h2 class="title is-3">מגבלות</h2>
+      <div class="content">
+        <p>האבחון הוא הערכה ולא תחליף למכונאי. בתקלות בטיחות האפליקציה מציגה אזהרה. שרת האפליקציה לא נמצא בישראל, ולכן לפעמים
+          חוזרות יותר חנויות מארה"ב. התאמה לשנה ולמנוע צריך לאשר מול המוכר.</p>
+      </div>
 
-<footer>
-  <div class="wrap">
-    <!-- TODO: names of the group members -->
-    פרויקט גמר בקורס Vibe Coding: תכנות בסיוע בינה מלאכותית · אוניברסיטת אריאל · 2027 · מגישים: שם ושם
+    </div></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container content has-text-centered">
+    <p>העמוד נבנה מתבנית <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>
+      (<a href="https://nerfies.github.io">nerfies.github.io</a>), עם שינויים בתוכן, בעיצוב ובכיוון הטקסט.
+      התבנית והעמוד הזה ברישיון <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
   </div>
 </footer>
+
 </body>
 </html>
