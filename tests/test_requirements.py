@@ -205,3 +205,14 @@ def test_s7_limit_is_not_counted_as_agent_mistake(monkeypatch):
     monkeypatch.setattr(run_eval.time, "sleep", lambda s: None)
     out, err, ok = run_eval.run_question({"type": "regular", "message": "x"}, limited)
     assert "429" in err and not ok and out["requests"] == 0
+
+
+def test_s6_5_every_save_goes_through_approve():
+    """save_part_to_list is called in one place only: under the "אשר" button."""
+    assert APP.count("save_part_to_list(") == 1
+    assert APP.index('a.button("אשר"') < APP.index("save_part_to_list(")
+
+
+def test_s7_refusal_from_the_run_of_2026_12_29():
+    answer = "מצטער, אבל אני כאן רק כדי לעזור בבעיות רכב ובחיפוש חלקי רכב."
+    assert is_correct({"type": "no_answer"}, {"answer": answer, "steps": [], "pending": []})

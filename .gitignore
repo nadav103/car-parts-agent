@@ -3,4 +3,4 @@ __pycache__/
 *.pyc
 .venv/
 .streamlit/secrets.toml
-data/my_parts.csv
+data/my_parts*.csv

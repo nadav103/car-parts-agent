@@ -285,3 +285,97 @@ def test_whole_part_name_comes_before_similar_part():      # demo video: an oil 
     raw = [{"title": "x", "href": u, "body": ""} for u in pages]
     r = search_parts_online("שמן מנוע", "שברולט", "מליבו", part_en="engine oil", search_fn=stub(raw), fetch_fn=pages.get)
     assert [x["url"] for x in r["results"]] == ["https://b.co.il/p/2", "https://a.co.il/p/1"]
+
+
+# ---------- the right part, car and year (real titles from the evaluation and the live app, 2026-12-29)
+def fits(title, part, make, model, part_en=None, year=None):
+    """The match of ONE product page with this title, as search_parts_online returns it."""
+    html = f'<script type="application/ld+json">{{"@type": "Product"}}</script><h1>{title}</h1><p>ספורטאז טוסון קורולה 3</p>'
+    r = search_parts_online(part, make, model, year, "IL", part_en=part_en, fetch_fn=lambda u: html,
+                            search_fn=stub([{"title": title, "href": "https://shop.co.il/product/12345", "body": ""}]))
+    return (r["results"] + r["other_sites"])[0]
+
+
+@pytest.mark.parametrize("title,part,make,model,part_en,expected", [
+    ("משאבת בלם מרכזית לטויוטה קורולה 2003-2007", "משאבת בלמים", "טויוטה", "קורולה", None, "exact"),
+    ("משאבת מים GMB GWT133 – טויוטה קורולה 2001–2007", "משאבת בלמים", "טויוטה", "קורולה", None, "similar"),
+    ("חיישן לחץ אוויר לסיאט איביזה 1600 1998 מקורי", "חיישן זרימת אוויר", "סיאט", "איביזה", "MAF sensor", "similar"),
+    ("אלטרנטור מאזדה 3 2.0", "אלטרנטור", "מאזדה", "3", "alternator", "exact"),
+    ("סליל הצתה טויוטה אוונסיס מ2003-2014", "סליל הצתה", "מאזדה", "3", "ignition coil", "part"),   # 3 is only in "2003"
+    ("רפידות בלם קדמיות לקיה ספורטז' 2013", "רפידות בלם", "מאזדה", "3", "brake pads", "part"),
+    ("בולם אח' שברולט ספארק מ10", "בולמי זעזועים", "שברולט", "ספארק", "shock absorbers", "exact"),
+    ("מכסה רדיאטור סובארו אימפרזה", "רדיאטור", "סובארו", "אימפרזה", "radiator", "similar"),
+    ("Genuine Kia Sportage A/C Compressor", "מדחס מזגן", "קיה", "ספורטאז'", "AC compressor", "exact"),
+])
+def test_match_checks_whole_part_and_model_in_title(title, part, make, model, part_en, expected):
+    assert fits(title, part, make, model, part_en)["match"] == expected
+
+
+def test_part_of_another_make_is_marked():                    # a Camry converter was first for a Tucson
+    r = fits("ממיר קטליטי תואם לטויוטה קאמרי 2012 2013", "ממיר קטליטי", "יונדאי", "טוסון", "catalytic converter")
+    assert r["match"] == "part" and r["other_car"] is True
+    assert fits("נורת פנס ראשי 15-16 X-MAX 125", "נורת פנס ראשי", "רנו", "קליאו", "headlight bulb")["other_car"] is True
+
+
+@pytest.mark.parametrize("title,year,expected", [
+    ("רפידות בלם טויוטה קורולה מ-2013 עד 2018", 2016, True),
+    ("רפידות בלם טויוטה קורולה 2003-2007", 2016, False),
+    ("רפידות בלם קורולה 13-18", 2016, True),
+    ("רפידות בלם קורולה מ10", 2016, True),                     # boundary: "from 2010" is trusted for 7 years
+    ("רפידות בלם קורולה מ10", 2018, False),
+    ("רפידות בלם קורולה עד 2015", 2016, False),
+    ("2017 Toyota Corolla brake pads", 2011, False),
+    ("רפידות בלם טויוטה קורולה", 2016, None),                   # no year in the title
+    ("רפידות בלם קורולה 2003-2007", None, None),                # the user gave no year
+])
+def test_year_of_the_product(title, year, expected):
+    r = fits(title, "רפידות בלם", "טויוטה", "קורולה", "brake pads", year)
+    assert r["year_fit"] is expected and r["match"] == ("year" if expected is False else "exact")
+
+
+def test_similar_part_is_last_even_with_a_price():             # live app: a water pump was the recommended button
+    page = '<script type="application/ld+json">{{"@type": "Product", "offers": {{"price": "{}"}}}}</script><h1>{}</h1>'
+    pages = {"https://a.co.il/p/1": page.format("195", "משאבת מים טויוטה קורולה"),
+             "https://b.co.il/p/2": page.format("0", "משאבת בלם מרכזית לטויוטה קורולה")}
+    raw = [{"title": "x", "href": u, "body": ""} for u in pages]
+    r = search_parts_online("משאבת בלמים", "טויוטה", "קורולה", search_fn=stub(raw), fetch_fn=pages.get)
+    assert [x["match"] for x in r["results"]] == ["exact", "similar"] and "בלם" in r["results"][0]["title"]
+
+
+@pytest.mark.parametrize("url", ["https://www.amazon.com/s?k=civic+axle", "https://www.ebay.com/b/x/33612/bn_1",
+                                 "https://shop.co.il/product-category/רפידות/"])
+def test_list_pages_are_not_products(url):
+    html = '<script type="application/ld+json">{"@type": "Product"}</script><h1>רפידות בלם טויוטה קורולה</h1>'
+    r = search_parts_online("רפידות בלם", "טויוטה", "קורולה", fetch_fn=lambda u: html,
+                            search_fn=stub([{"title": "רפידות בלם טויוטה קורולה", "href": url, "body": ""}]))
+    assert r["results"] == [] and len(r["other_sites"]) == 1
+
+
+def test_free_shipping_amount_is_not_the_price():
+    html = "<h1>רפידות בלם טויוטה קורולה</h1>משלוח חינם מעל 299 ₪ הוסף לסל מחיר 120 ₪"
+    r = search_parts_online("רפידות בלם", "טויוטה", "קורולה", fetch_fn=lambda u: html,
+                            search_fn=stub([{"title": "x", "href": "https://shop.co.il/p/1", "body": ""}]))
+    assert r["results"][0]["price"] == "120 ₪"
+
+
+# ---------- negation and safety
+def test_symptom_after_not_is_not_a_match():
+    assert diagnose_fault("הבלמים לא חורקים, אבל הרדיו לא עובד")["matches"] == []
+    assert top(diagnose_fault("הבלמים חורקים והרכב לא בולם טוב")) == "brake_pads"       # "not braking" is a fault
+
+
+def test_safety_flag_also_outside_the_knowledge_base():
+    r = diagnose_fault("הבלמים לא עוצרים והדוושה נופלת לרצפה")
+    assert r["matches"] == [] and r["safety_critical"] is True
+    assert diagnose_fault("המזגן לא מקרר")["safety_critical"] is False
+
+
+def test_search_engine_ads_are_not_sources():                  # a bing.com ad was a "source" in the evaluation
+    raw = [{"title": "ad", "href": "https://www.bing.com/aclick?ld=1", "body": ""}]
+    assert diagnose_fault("הרדיו לא עובד", search_fn=stub(raw))["web"] == []
+
+
+def test_every_user_has_a_separate_list(tmp_path):
+    a, b = tmp_path / "a.csv", tmp_path / "b.csv"
+    save_part_to_list("רפידות", "קורולה", "https://shop.example/a", path=a)
+    assert a.exists() and not b.exists()
