@@ -54,7 +54,8 @@ def asked_before(history):
 
 
 RETRY_HINT = ("Your last tool call had a wrong format. Call tools only with the standard tool-call format and "
-              "JSON arguments that match the tool schema. Every argument is a string.")
+              "JSON arguments that match the tool schema. Every argument is a string. "
+              "Leave out optional arguments that you do not know.")
 
 
 def _is_tool_format_error(e):
@@ -123,6 +124,7 @@ def run_tool(name, raw_args, seen_urls):
         args = json.loads(raw_args) if isinstance(raw_args, str) and raw_args.strip() else (raw_args or {})
         if not isinstance(args, dict):
             raise ValueError
+        args = {k: v for k, v in args.items() if v is not None}      # null = not given
     except ValueError:
         return {}, {"error": "Arguments must be a JSON object."}, None
     if name not in TOOL_FUNCTIONS:

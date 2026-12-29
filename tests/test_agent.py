@@ -156,3 +156,14 @@ def test_parsing_failed_400_is_retried(monkeypatch):     # seen in the real eval
                                            "See 'failed_generation' for more details."), None])
     create = agent.make_create_fn("Groq - GPT-OSS 20B")
     assert create([{"role": "user", "content": "x"}])["content"] == "תשובה" and len(calls) == 2
+
+
+def test_null_optional_arguments_are_accepted():      # seen in quick_checks: 400 "/year: expected string, but got null"
+    from src.tools import TOOL_SCHEMAS
+    for tool in TOOL_SCHEMAS:
+        params = tool["function"]["parameters"]
+        for name, prop in params["properties"].items():
+            assert ("null" in prop["type"]) == (name not in params["required"]), name
+    args, result, _ = agent.run_tool("search_parts_online", '{"part": "רפידות בלם", "make": "הונדה", "model": "ג\'אז", '
+                                     '"market": "IL", "year": null, "part_en": null}', set())
+    assert "error" not in result and "year" not in args
