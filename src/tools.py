@@ -86,11 +86,11 @@ def normalize_car(text):
                     score, hit = r, g
         return score, hit
 
-    make_hit, make_score, make_gram = None, 0.0, None
+    make_hit, make_score = None, 0.0
     for c in CARS:
-        sc, g = best(c["make_aliases"])
+        sc, _ = best(c["make_aliases"])
         if sc > make_score:
-            make_hit, make_score, make_gram = c, sc, g
+            make_hit, make_score = c, sc
     make = make_hit if make_score >= 0.75 else None
     model, model_score, model_make, model_gram = None, 0.0, None, None
     for c in ([make] if make else CARS):
@@ -404,7 +404,10 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
         else:
             c["match"] = "site"
     allc = checked + cands[12:]
-    allc.sort(key=lambda c: (MATCH_ORDER[c["match"]], not (market == "IL" and c["israeli_site"]),
+    whole = [[w for w in _clean(p).split() if len(w) > 1] for p in (part_he, part_en)]
+    # inside each match level, a title with the WHOLE part name comes first: for "שמן מנוע", an oil filter
+    # ("פילטר שמן") has only one of the two words
+    allc.sort(key=lambda c: (MATCH_ORDER[c["match"]], not any(_has(w, c["title"]) for w in whole), not (market == "IL" and c["israeli_site"]),
                              not c["price"], -c["pre"]))
     keep = ("title", "url", "domain", "price", "israeli_site", "match", "checked")
     products, others, per_domain = [], [], {}

@@ -11,7 +11,7 @@ import json
 from .config import MAX_STEPS, TEMPERATURE, get_model
 from .tools import TOOL_FUNCTIONS, TOOL_SCHEMAS, WRITE_TOOLS, validate_part
 
-SYSTEM_PROMPT = """You are a car-parts assistant for drivers in Israel. The user gives a car (make and model,
+SYSTEM_PROMPT = """You are a car-parts assistant for garages and parts sellers in Israel. The user gives a car (make and model,
 sometimes year, engine, VIN or an error code) and describes a problem. You find the likely fault and the
 right part, and where to buy it.
 

@@ -1,5 +1,5 @@
 {
-  "_comment": "Changing model = editing this file only. Both models use the same GROQ_API_KEY. Llama 3.3 70B was removed: in our runs it often failed to find results (400 tool_use_failed). Model names checked on console.groq.com on 2026-12-22 (both in Groq's production list).",
+  "_comment": "Changing model = editing this file only. Both models use the same GROQ_API_KEY. The first model is the default. Llama 3.3 70B was removed: Groq shut it down for free and developer plans on 2026-08-16 (console.groq.com/docs/deprecations, checked 2026-12-29). Free limits of both models: 10 requests/minute, 100 requests/day, 8K tokens/minute, 200K tokens/day (console.groq.com/docs/rate-limits, checked 2026-12-29).",
   "providers": {
     "groq": {
       "base_url": "https://api.groq.com/openai/v1",
@@ -12,14 +12,14 @@
   },
   "models": [
     {
-      "label": "Groq - GPT-OSS 20B",
-      "provider": "groq",
-      "model": "openai/gpt-oss-20b"
-    },
-    {
       "label": "Groq - GPT-OSS 120B",
       "provider": "groq",
       "model": "openai/gpt-oss-120b"
+    },
+    {
+      "label": "Groq - GPT-OSS 20B",
+      "provider": "groq",
+      "model": "openai/gpt-oss-20b"
     }
   ]
 }

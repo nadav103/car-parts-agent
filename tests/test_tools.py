@@ -276,3 +276,12 @@ def test_squeaking_brakes_found_in_knowledge_base(text):
 
 def test_honda_accord_is_known():
     assert car_label(normalize_car("הונדה אקורד"), "en") == "Honda Accord"
+
+
+def test_whole_part_name_comes_before_similar_part():      # demo video: an oil filter was recommended for "שמן מנוע"
+    page = '<script type="application/ld+json">{{"@type": "Product"}}</script><h1>{}</h1>'
+    pages = {"https://a.co.il/p/1": page.format("פילטר שמן שברולט מליבו"),
+             "https://b.co.il/p/2": page.format("שמן מנוע 5W-30 שברולט מליבו")}
+    raw = [{"title": "x", "href": u, "body": ""} for u in pages]
+    r = search_parts_online("שמן מנוע", "שברולט", "מליבו", part_en="engine oil", search_fn=stub(raw), fetch_fn=pages.get)
+    assert [x["url"] for x in r["results"]] == ["https://b.co.il/p/2", "https://a.co.il/p/1"]
