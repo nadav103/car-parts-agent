@@ -275,3 +275,23 @@ def test_unknown_car_question_needs_a_warning_in_the_answer():
     assert not is_correct(q, {**out, "answer": "לא נמצא דף מוצר מתאים."})      # says nothing about the car
     assert is_correct(q, {**out, "answer": "לא מצאתי את הרכב סוזוקי גלדורה. הקלידו שוב את היצרן והדגם."})
     assert is_correct(q, {**out, "answer": "הדגם גלדורה לא נמצא ברשימה שלנו. צריך להחליף נורת פנס ראשי."})
+
+
+def test_question_is_answered_after_an_interrupted_run(monkeypatch):
+    """Live app, 2026-12-30: a click while the agent was working left the question without an answer."""
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+    runs = []
+
+    def interrupted_once(messages):
+        runs.append(messages[-1]["content"])
+        if len(runs) == 1:
+            st.stop()                                    # what Streamlit does to a run when the user clicks again
+        return {"content": "תשובה של הסוכן", "tool_calls": []}
+    monkeypatch.setattr(agent, "make_create_fn", lambda label: interrupted_once)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.chat_input[0].set_value("קורולה 2016 והבלמים חורקים").run()
+    assert [m["role"] for m in at.session_state.chat] == ["user"]                  # stopped in the middle
+    at.run()                                                                       # any next run answers it
+    assert [m["role"] for m in at.session_state.chat] == ["user", "assistant"]
+    assert not at.exception and len(runs) == 2

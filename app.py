@@ -175,10 +175,16 @@ def show_turn(item, idx):
                 st.json({"args": s["args"], "result": s["result"]}, expanded=False)
 
 
-def ask_agent(text, model):
+def ask_agent(text):
+    """Add the question to the chat. answer_last_question() answers it below, after the page is drawn."""
     if "שוק לחיפוש חלקים" not in text:
         text += f"\n(שוק לחיפוש חלקים: {MARKET_CODE})"
     ss.chat.append({"role": "user", "content": text})
+
+
+def answer_last_question(model):
+    """Runs whenever the last message has no answer. A click while the agent works makes Streamlit stop the
+    run in the middle: the next run comes back here and answers, so a question is never left stuck."""
     history = [{"role": m["role"], "content": m["content"]} for m in ss.chat]
     try:
         with st.spinner("הסוכן מאבחן את התקלה ומחפש חלקים..."):
@@ -222,12 +228,12 @@ st.caption("כתבו איזה רכב יש לכם ומה הבעיה. הסוכן �
 
 if ss.get("example"):
     name, ss.example = ss.example, None
-    ask_agent(example_message(name, MARKET_CODE), model)
+    ask_agent(example_message(name, MARKET_CODE))
     st.rerun()
 
 if ss.get("retype"):
     car, ss.retype = ss.retype, None
-    ask_agent(f"הרכב הנכון: {car}\nחפש שוב חלק לאותה תקלה.", model)
+    ask_agent(f"הרכב הנכון: {car}\nחפש שוב חלק לאותה תקלה.")
     st.rerun()
 
 if not ss.chat:
@@ -269,7 +275,7 @@ if not ss.chat:
                 lines.append(f"קוד שגיאה: {dtc.strip()}")
             if vin.strip():
                 lines.append(f"VIN: {vin.strip()}")
-            ask_agent("\n".join(lines), model)
+            ask_agent("\n".join(lines))
             st.rerun()
 
 for i, item in enumerate(ss.chat):
@@ -284,5 +290,9 @@ hint = ("שאלת המשך, למשל: \"זה לשנת 2012\" או \"תשמור �
         else "או כתבו בחופשיות, למשל: \"יש לי קורולה 2016 והבלמים חורקים\"")
 typed = st.chat_input(hint)
 if typed:
-    ask_agent(typed, model)
+    ask_agent(typed)
+    st.rerun()
+
+if ss.chat and ss.chat[-1]["role"] == "user":
+    answer_last_question(model)
     st.rerun()
