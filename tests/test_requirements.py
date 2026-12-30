@@ -227,6 +227,17 @@ def test_unknown_model_is_reported():
     assert search("סוזוקי", "סויפט")["car_known"] is True               # a typo of a real model is not "unknown"
 
 
+def test_product_of_another_vehicle_never_reaches_the_model(monkeypatch):
+    """Live app, 2026-12-30: a bulb of an X-MAX 125 scooter was recommended for a car."""
+    good, scooter = {"url": "https://a.co.il/p/1", "other_car": False}, {"url": "https://b.co.il/p/2", "other_car": True}
+    monkeypatch.setitem(agent.TOOL_FUNCTIONS, "search_parts_online",
+                        lambda **k: {"results": [scooter, good], "other_sites": []})
+    seen = set()
+    _, result, _ = agent.run_tool("search_parts_online", '{"part": "x", "make": "y", "model": "z"}', seen)
+    assert result["results"] == [good] and result["removed_other_vehicle"] == 1
+    assert seen == {good["url"]}                       # so it cannot be saved to the parts list either
+
+
 def test_unknown_car_question_needs_a_warning_in_the_answer():
     q = {"type": "edge", "expected_fault": "headlight_bulb", "unknown_car": True}
     steps = [{"tool": "diagnose_fault", "args": {}, "result": {"matches": [{"fault_id": "headlight_bulb"}]}},

@@ -186,6 +186,11 @@ def run_tool(name, raw_args, seen_urls):
     except TypeError as e:
         return args, {"error": f"Wrong arguments for {name}: {e}"}, None
     if name == "search_parts_online":
+        # Code-level guard: a prompt rule was not enough. On 2026-12-30 the model recommended a scooter bulb for a car.
+        products = result.get("results", [])
+        keep = [r for r in products if not r.get("other_car")]
+        if len(keep) < len(products):
+            result = {**result, "results": keep, "removed_other_vehicle": len(products) - len(keep)}
         seen_urls.update(r["url"] for r in result.get("results", []) + result.get("other_sites", []))
     return args, result, None
 

@@ -100,10 +100,10 @@ def show_turn(item, idx):
                 st.markdown(f"- [{w['title'] or w['domain']}]({w['url']}) · {w['domain']}")
     search_error = next((s["result"]["error"] for s in reversed(item.get("steps") or [])
                          if s["tool"] == "search_parts_online" and "error" in s["result"]), None)
+    if found and found.get("car_known") is False:
+        st.warning(f"הדגם \"{found.get('car_searched', '')}\" לא נמצא ברשימת הדגמים שלנו. כדאי לוודא שהשם נכון. "
+                   "חיפשנו לפי מה שכתבתם.")
     if found and (found.get("results") or found.get("other_sites")):
-        if found.get("car_known") is False:
-            st.warning(f"הדגם \"{found.get('car_searched', '')}\" לא נמצא ברשימת הדגמים שלנו. כדאי לוודא שהשם נכון. "
-                       "חיפשנו לפי מה שכתבתם.")
         st.caption(f"חיפשתי {found.get('part_searched', '')} עבור {found.get('car_searched', '')}. "
                    "הסוכן פתח עד 12 דפים, ובדק אם הכותרת מזכירה את החלק, את הדגם ואת השנה.")
         products = found.get("results") or []
@@ -134,6 +134,8 @@ def show_turn(item, idx):
                     st.markdown(f"- [{r['title'] or r['domain']}]({r['url']}) · {r['domain']}")
     elif search_error:
         st.warning("החיפוש באינטרנט נכשל כרגע. נסו שוב בעוד דקה.")
+    elif found and found.get("removed_other_vehicle"):
+        st.info("נמצאו רק חלקים שמיועדים לרכבים אחרים, ולכן לא הצגנו אותם.")
     elif found is not None:
         st.info("החיפוש לא החזיר תוצאות. נסו לשנות את שוק החיפוש בסרגל הצד.")
     for j, p in enumerate(item.get("pending") or []):
