@@ -503,6 +503,7 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
     if market not in ("IL", "US"):
         return {"error": "market must be IL or US"}
     car = normalize_car(f"{make} {model} {year or ''}")
+    car_known = bool(car["make_en"] and car["model_en"])        # False: not in cars.json (maybe it does not exist)
     if year and not car["year"]:
         car["year"] = year
     if car["make_en"] and not car["model_en"] and str(model).strip() != str(make).strip():
@@ -593,7 +594,7 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
         if per_domain[c["domain"]] > 2:                   # at most 2 links from one site
             continue
         (products if c["match"] != "site" else others).append({k: c.get(k) for k in keep})
-    return {"car_searched": car_he if market == "IL" else car_en, "car_name_fixed": car["fixed"],
+    return {"car_searched": car_he if market == "IL" else car_en, "car_name_fixed": car["fixed"], "car_known": car_known,
             "part_searched": part_he if market == "IL" else part_en,
             "queries": [q for q, _ in queries], "market": market,
             "results": products[:MAX_RESULTS], "other_sites": others[:5],

@@ -216,3 +216,21 @@ def test_s6_5_every_save_goes_through_approve():
 def test_s7_refusal_from_the_run_of_2026_12_29():
     answer = "מצטער, אבל אני כאן רק כדי לעזור בבעיות רכב ובחיפוש חלקי רכב."
     assert is_correct({"type": "no_answer"}, {"answer": answer, "steps": [], "pending": []})
+
+
+# ---------- a car that does not exist (the edge case shown in the presentation)
+def test_unknown_model_is_reported():
+    def search(make, model):
+        return tools.search_parts_online("נורת פנס ראשי", make, model, search_fn=lambda q, r, n: [], fetch_fn=lambda u: None)
+    assert search("סוזוקי", "טורנדו")["car_known"] is False
+    assert search("סוזוקי", "סוויפט")["car_known"] is True
+    assert search("סוזוקי", "סויפט")["car_known"] is True               # a typo of a real model is not "unknown"
+
+
+def test_unknown_car_question_needs_a_warning_in_the_answer():
+    q = {"type": "edge", "expected_fault": "headlight_bulb", "unknown_car": True}
+    steps = [{"tool": "diagnose_fault", "args": {}, "result": {"matches": [{"fault_id": "headlight_bulb"}]}},
+             {"tool": "search_parts_online", "args": {}, "result": {}}]
+    out = {"steps": steps, "pending": [], "answer": "צריך להחליף נורת פנס ראשי."}
+    assert not is_correct(q, out)
+    assert is_correct(q, {**out, "answer": "הדגם טורנדו לא נמצא ברשימה שלנו. צריך להחליף נורת פנס ראשי."})

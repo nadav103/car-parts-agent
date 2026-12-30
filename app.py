@@ -101,6 +101,9 @@ def show_turn(item, idx):
     search_error = next((s["result"]["error"] for s in reversed(item.get("steps") or [])
                          if s["tool"] == "search_parts_online" and "error" in s["result"]), None)
     if found and (found.get("results") or found.get("other_sites")):
+        if found.get("car_known") is False:
+            st.warning(f"הדגם \"{found.get('car_searched', '')}\" לא נמצא ברשימת הדגמים שלנו. כדאי לוודא שהשם נכון. "
+                       "חיפשנו לפי מה שכתבתם.")
         st.caption(f"חיפשתי {found.get('part_searched', '')} עבור {found.get('car_searched', '')}. "
                    "הסוכן פתח עד 12 דפים, ובדק אם הכותרת מזכירה את החלק, את הדגם ואת השנה.")
         products = found.get("results") or []
