@@ -485,6 +485,25 @@ ARTICLE = re.compile(r"סימני|סימנים|תקול|מדריך|איך |פו�
                      r"|user manual", re.I)
 
 
+def car_is_mentioned(makes, model, results):
+    """True if a web result writes the make and the model next to each other ("פורשה קאיין", "VW New ID.4").
+    The first word of the model is enough: "Tesla Model Y Long Range" exists if a page says "Tesla Model"."""
+    def plain(text):
+        text = re.sub("['\"/]", "", _clean(text))
+        return " ".join(re.sub(r"(?<=[^\W\d])(?=\d)|(?<=\d)(?=[^\W\d])", " ", text).split())      # "id4" -> "id 4"
+
+    def pattern(words):
+        return r"\s*".join(re.escape(w) for w in words)
+
+    model = plain(model).split()
+    names = "|".join(pattern(plain(m).split()) for m in makes if m and plain(m))
+    if not model or not names:
+        return False
+    first = [pattern(model)] + ([re.escape(model[0])] if len(model) > 1 and len(model[0]) > 2 else [])
+    near = re.compile(rf"(?<!\w)[להבו]?(?:{names})\s+(?:\w+\s+)?(?:{'|'.join(first)})(?!\w)")
+    return any(near.search(plain(r.get(k))) for r in results for k in ("title", "body"))
+
+
 def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
                         search_fn=None, fetch_fn=None):
     """Find PRODUCT PAGES of this part for this car.
@@ -520,9 +539,12 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
         queries = [(f"{part_he} {m_he}", "il-he"), (f"{part_he} ל{car.get('model_he') or model} {year or ''}".strip(), "il-he"),
                    (f"{part_he} {m_he} מחיר", "il-he"), (f"{m_en} {part_en}", "il-he")]
 
-    raw, errors = [], []
-    with ThreadPoolExecutor(max_workers=4) as pool:                     # all searches at the same time
+    raw, errors, about_car, car_checked = [], [], [], car_known
+    # A car that is not in cars.json: search for the car itself too, to see if it exists on the web.
+    car_queries = [] if car_known else [(f"{car['make_he'] or make} {model}", "il-he"), (f"{car['make_en'] or make} {model}", "us-en")]
+    with ThreadPoolExecutor(max_workers=6) as pool:                     # all searches at the same time
         futures = [pool.submit(search_fn, q, region, 10) for q, region in queries]
+        car_futures = [pool.submit(search_fn, q, region, 10) for q, region in car_queries]
         for f in futures:
             try:
                 raw += f.result() or []
@@ -530,6 +552,21 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
                 errors.append(type(e).__name__)
     if not raw and errors:
         return {"error": f"Web search failed ({errors[0]}). Try again in a minute."}
+
+    for f in car_futures:
+        try:
+            about_car += f.result() or []
+            car_checked = True
+        except Exception as e:                                          # no internet is not "the car was not found"
+            car_checked = car_checked or "no results" in str(e).lower()
+    if not car_known and car_checked and \
+            not car_is_mentioned({make, car["make_he"], car["make_en"]}, model, raw + about_car):
+        return {"car_searched": car_he if market == "IL" else car_en, "car_name_fixed": car["fixed"],
+                "car_known": False, "car_found_online": False,
+                "part_searched": part_he if market == "IL" else part_en, "market": market, "results": [], "other_sites": [],
+                "queries": [q for q, _ in queries + car_queries],
+                "note": "No web page mentions this car, so the name is probably wrong. Do not offer parts or shops. "
+                        "Ask the user to type the make and model again."}
 
     parts = (part_he, part_en)
 

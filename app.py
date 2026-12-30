@@ -77,6 +77,18 @@ def match_label(r):
             "similar": "⚠️ חלק דומה, לא החלק שחיפשנו"}.get(r["match"], "")
 
 
+def retype_car(found, idx):
+    """The car was not found, not even on the web: ask for its name again and go on with the same fault."""
+    st.warning(f"לא מצאנו רכב בשם \"{found.get('car_searched', '')}\", גם לא בחיפוש באינטרנט. אולי יש טעות בשם.")
+    if idx != len(ss.chat) - 1:            # an old answer: the user already typed again
+        return
+    with st.form(f"retype_{idx}"):
+        car = st.text_input("הקלידו שוב את היצרן והדגם, ונמשיך לחפש את אותה תקלה", placeholder="למשל: סוזוקי סוויפט 2015")
+        if st.form_submit_button("חפש שוב", type="primary", width="stretch") and car.strip():
+            ss.retype = car.strip()
+            st.rerun()
+
+
 def show_turn(item, idx):
     """Show one answer of the agent: text, diagnosis, links, approvals, steps."""
     text = item["content"]
@@ -100,6 +112,9 @@ def show_turn(item, idx):
                 st.markdown(f"- [{w['title'] or w['domain']}]({w['url']}) · {w['domain']}")
     search_error = next((s["result"]["error"] for s in reversed(item.get("steps") or [])
                          if s["tool"] == "search_parts_online" and "error" in s["result"]), None)
+    if found and found.get("car_found_online") is False:
+        retype_car(found, idx)
+        found = None                       # nothing to show below: no shops and no parts for this car
     if found and found.get("car_known") is False:
         st.warning(f"הדגם \"{found.get('car_searched', '')}\" לא נמצא ברשימת הדגמים שלנו. כדאי לוודא שהשם נכון. "
                    "חיפשנו לפי מה שכתבתם.")
@@ -208,6 +223,11 @@ st.caption("כתבו איזה רכב יש לכם ומה הבעיה. הסוכן �
 if ss.get("example"):
     name, ss.example = ss.example, None
     ask_agent(example_message(name, MARKET_CODE), model)
+    st.rerun()
+
+if ss.get("retype"):
+    car, ss.retype = ss.retype, None
+    ask_agent(f"הרכב הנכון: {car}\nחפש שוב חלק לאותה תקלה.", model)
     st.rerun()
 
 if not ss.chat:

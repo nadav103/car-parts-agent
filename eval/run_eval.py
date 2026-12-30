@@ -37,7 +37,7 @@ DECLINE_WORDS = ["לא יכול", "אין לי מידע", "אין מידע", "ל
 QUESTION_MARKS = ("?", "האם ")   # "האם תוכל לספק..." is a question even without "?"
 
 
-UNKNOWN_CAR_WORDS = ["לא ברשימ", "לא נמצא ברשימ", "לא מופיע", "לא מוכר", "אינו ברשימ", "אינו מופיע", "אינו מוכר", "אינו נמצא", "לא קיים"]
+UNKNOWN_CAR = re.compile(r"(רכב|דגם).{0,40}(לא|אינו|אינה) (נמצא|מופיע|מוכר|קיים|ברשימ)|(לא|אינו) (נמצא|מצאתי|מצאנו|מוכר).{0,25}(רכב|דגם)")
 
 
 def wilson(c, n, z=1.96):
@@ -60,7 +60,7 @@ def is_correct(q, out):
     """Success rule, written before running:
     regular/edge: diagnose_fault's top match is the expected fault, the answer names the part
                   (Hebrew or English), and search_parts_online was called.
-                  unknown_car (a car that does not exist): the answer must also say the model is not known.
+                  unknown_car (a car that does not exist): the answer must say that the car was not found (the part name is not needed).
     open:         a fault that is NOT in the knowledge base. Correct if search_parts_online was called
                   and the part it searched for (or the answer) names one of the expected words.
     clarify:      no part search, and the answer asks a question.
@@ -78,9 +78,9 @@ def is_correct(q, out):
         diag = next((s["result"] for s in out["steps"] if s["tool"] == "diagnose_fault" and s["result"].get("matches")), None)
         if not diag or diag["matches"][0]["fault_id"] != q["expected_fault"]:
             return False
+        if q.get("unknown_car"):
+            return bool(UNKNOWN_CAR.search(answer)) and "search_parts_online" in tools_used
         he, en = FAULT_PARTS[q["expected_fault"]]
-        if q.get("unknown_car") and not any(w in answer for w in UNKNOWN_CAR_WORDS):
-            return False
         names_part = he.split(" (")[0] in answer or en.lower() in answer.lower()
         return names_part and "search_parts_online" in tools_used
     if q["type"] == "open":
