@@ -222,9 +222,37 @@ def test_s7_refusal_from_the_run_of_2026_12_29():
 def test_unknown_model_is_reported():
     def search(make, model):
         return tools.search_parts_online("נורת פנס ראשי", make, model, search_fn=lambda q, r, n: [], fetch_fn=lambda u: None)
-    assert search("סוזוקי", "טורנדו")["car_known"] is False
+    assert search("סוזוקי", "גלדורה")["car_known"] is False
     assert search("סוזוקי", "סוויפט")["car_known"] is True
     assert search("סוזוקי", "סויפט")["car_known"] is True               # a typo of a real model is not "unknown"
+
+
+def web(titles):
+    return lambda q, region, n: [{"title": t, "href": f"https://x{i}.co.il/p/1", "body": ""} for i, t in enumerate(titles)]
+
+
+def test_car_that_is_not_on_the_web_gives_no_parts():
+    """Tal's request (2026-12-30): ask for the car again instead of offering parts."""
+    pages = web(["נורת פנס ראשי לסוזוקי סוויפט", "נורת פנס ראשי 15-16 X-MAX 125"])
+    r = tools.search_parts_online("נורת פנס ראשי", "סוזוקי", "גלדורה", 2015, search_fn=pages, fetch_fn=lambda u: None)
+    assert r["car_found_online"] is False and r["results"] == [] and r["other_sites"] == []
+
+
+@pytest.mark.parametrize("make,model,title", [
+    ("פורשה", "קאיין", "רפידות בלם לפורשה קאיין 2015"), ("Volkswagen", "ID4", "Volkswagen ID.4 review"),
+    ("ג'יפ", "רנגלר", "גיפ רנגלר יד שנייה"), ("Porsche", "Taycan Turbo S", "Porsche Taycan brakes")])
+def test_real_car_that_is_missing_in_our_list_is_still_searched(make, model, title):
+    r = tools.search_parts_online("רפידות בלם", make, model, search_fn=web([title]), fetch_fn=lambda u: None)
+    assert r["car_known"] is False and "car_found_online" not in r
+
+
+def test_no_internet_is_not_reported_as_a_car_that_does_not_exist():
+    def search(q, region, n):
+        if "רפידות" in q or "brake" in q:
+            return [{"title": "רפידות בלם", "href": "https://x.co.il/p/1", "body": ""}]
+        raise TimeoutError("timeout")
+    r = tools.search_parts_online("רפידות בלם", "סוזוקי", "גלדורה", part_en="brake pads", search_fn=search, fetch_fn=lambda u: None)
+    assert "car_found_online" not in r
 
 
 def test_product_of_another_vehicle_never_reaches_the_model(monkeypatch):
@@ -244,4 +272,6 @@ def test_unknown_car_question_needs_a_warning_in_the_answer():
              {"tool": "search_parts_online", "args": {}, "result": {}}]
     out = {"steps": steps, "pending": [], "answer": "צריך להחליף נורת פנס ראשי."}
     assert not is_correct(q, out)
-    assert is_correct(q, {**out, "answer": "הדגם טורנדו לא נמצא ברשימה שלנו. צריך להחליף נורת פנס ראשי."})
+    assert not is_correct(q, {**out, "answer": "לא נמצא דף מוצר מתאים."})      # says nothing about the car
+    assert is_correct(q, {**out, "answer": "לא מצאתי את הרכב סוזוקי גלדורה. הקלידו שוב את היצרן והדגם."})
+    assert is_correct(q, {**out, "answer": "הדגם גלדורה לא נמצא ברשימה שלנו. צריך להחליף נורת פנס ראשי."})

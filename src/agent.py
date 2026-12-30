@@ -38,6 +38,9 @@ Rules:
    checked. If nothing is left, say that no suitable product page was found and point to other_sites.
    If car_known is false, say first that this car model is not in the app's list and the user should check
    its name: the model may not exist, or the list may just miss it.
+   If car_found_online is false, no web page mentions this car: say that the car was not found, ask the user
+   to type the make and model again in the field below, and do not offer parts or shops. When the user gives
+   another car, search again for the same fault.
 5. If diagnose_fault returned safety_critical true, or the part is in the brakes, steering, wheels or
    suspension, say clearly that the car should be checked by a mechanic before driving more.
 6. If the year or engine is missing, say that the user should check the exact fit with the seller.
