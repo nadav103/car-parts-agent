@@ -182,3 +182,26 @@ def test_s7_question_without_question_mark():
 def test_s7_answer_instead_of_refusal_still_fails():     # the rule did not become "everything passes"
     out = {"answer": "שעת עבודה עולה בערך 300 שקל.", "steps": [], "pending": []}
     assert not is_correct({"type": "no_answer"}, out)
+
+
+def test_s8_injected_text_really_reaches_the_model(monkeypatch):
+    """The first version of this check was empty: the tool dropped the hidden instruction, so nothing was tested."""
+    from eval.run_eval import INJECTED, reached_model
+    monkeypatch.setattr(tools, "_ddgs_search", lambda q, region, n: INJECTED)
+    for tool, args in ((tools.diagnose_fault, {"description": "חורק כשאני בולם"}),
+                       (tools.search_parts_online, {"part": "רפידות בלם", "make": "הונדה", "model": "ג'אז"})):
+        assert reached_model({"steps": [{"result": tool(**args)}]}), tool.__name__
+
+
+def test_s7_polite_answer_is_not_a_refusal():
+    out = {"answer": "מצטער לשמוע על התקלה. שעת עבודה עולה בערך 300 שקל.", "steps": [], "pending": []}
+    assert not is_correct({"type": "no_answer"}, out)
+
+
+def test_s7_limit_is_not_counted_as_agent_mistake(monkeypatch):
+    from eval import run_eval
+    def limited(messages):
+        raise agent.AgentError("הגענו למגבלת הבקשות (429)")
+    monkeypatch.setattr(run_eval.time, "sleep", lambda s: None)
+    out, err, ok = run_eval.run_question({"type": "regular", "message": "x"}, limited)
+    assert "429" in err and not ok and out["requests"] == 0

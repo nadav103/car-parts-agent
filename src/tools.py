@@ -86,11 +86,11 @@ def normalize_car(text):
                     score, hit = r, g
         return score, hit
 
-    make_hit, make_score, make_gram = None, 0.0, None
+    make_hit, make_score = None, 0.0
     for c in CARS:
-        sc, g = best(c["make_aliases"])
+        sc, _ = best(c["make_aliases"])
         if sc > make_score:
-            make_hit, make_score, make_gram = c, sc, g
+            make_hit, make_score = c, sc
     make = make_hit if make_score >= 0.75 else None
     model, model_score, model_make, model_gram = None, 0.0, None, None
     for c in ([make] if make else CARS):
@@ -404,7 +404,10 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
         else:
             c["match"] = "site"
     allc = checked + cands[12:]
-    allc.sort(key=lambda c: (MATCH_ORDER[c["match"]], not (market == "IL" and c["israeli_site"]),
+    whole = [[w for w in _clean(p).split() if len(w) > 1] for p in (part_he, part_en)]
+    # inside each match level, a title with the WHOLE part name comes first: for "שמן מנוע", an oil filter
+    # ("פילטר שמן") has only one of the two words
+    allc.sort(key=lambda c: (MATCH_ORDER[c["match"]], not any(_has(w, c["title"]) for w in whole), not (market == "IL" and c["israeli_site"]),
                              not c["price"], -c["pre"]))
     keep = ("title", "url", "domain", "price", "israeli_site", "match", "checked")
     products, others, per_domain = [], [], {}
@@ -451,6 +454,10 @@ def save_part_to_list(part, car, url, note=""):
 TOOL_FUNCTIONS = {"diagnose_fault": diagnose_fault, "decode_vin": decode_vin,
                   "search_parts_online": search_parts_online, "save_part_to_list": save_part_to_list}
 
+# Models often send null for an optional argument they do not know. With a plain "string" the provider
+# rejects the whole call (400, seen on 2026-12-29: "/year: expected string, but got null").
+OPTIONAL = ["string", "null"]
+
 TOOL_SCHEMAS = [
     {"type": "function", "function": {
         "name": "diagnose_fault",
@@ -458,10 +465,10 @@ TOOL_SCHEMAS = [
                        "forums and repair guides on the web for this symptom on this car.",
         "parameters": {"type": "object", "properties": {
             "description": {"type": "string", "description": "All the symptoms the user gave, in their words"},
-            "car": {"type": "string", "description": "The car, e.g. 'מאזדה 3 2017'"},
-            "description_en": {"type": "string", "description": "Short English translation of the symptoms"},
-            "dtc_code": {"type": "string", "description": "Optional OBD-II code, e.g. P0301"},
-            "fuel": {"type": "string", "description": "Optional, only if known: petrol or diesel"}},
+            "car": {"type": OPTIONAL, "description": "The car, e.g. 'מאזדה 3 2017'"},
+            "description_en": {"type": OPTIONAL, "description": "Short English translation of the symptoms"},
+            "dtc_code": {"type": OPTIONAL, "description": "Optional OBD-II code, e.g. P0301"},
+            "fuel": {"type": OPTIONAL, "description": "Optional, only if known: petrol or diesel"}},
             "required": ["description"]}}},
     {"type": "function", "function": {
         "name": "decode_vin",
@@ -473,10 +480,10 @@ TOOL_SCHEMAS = [
                        "For market IL write the part name in Hebrew, for US in English.",
         "parameters": {"type": "object", "properties": {
             "part": {"type": "string", "description": "Part name, e.g. 'רפידות בלם' or 'brake pads'"},
-            "part_en": {"type": "string", "description": "Optional English part name. Give it when the part "
+            "part_en": {"type": OPTIONAL, "description": "Optional English part name. Give it when the part "
                                                          "did not come from diagnose_fault"},
             "make": {"type": "string"}, "model": {"type": "string"},
-            "year": {"type": "string", "description": "Optional, e.g. 2016"},
+            "year": {"type": OPTIONAL, "description": "Optional, e.g. 2016"},
             "market": {"type": "string", "description": "IL or US"}},
             "required": ["part", "make", "model", "market"]}}},
     {"type": "function", "function": {
@@ -486,6 +493,6 @@ TOOL_SCHEMAS = [
         "parameters": {"type": "object", "properties": {
             "part": {"type": "string"}, "car": {"type": "string"},
             "url": {"type": "string", "description": "A URL returned by search_parts_online"},
-            "note": {"type": "string"}},
+            "note": {"type": OPTIONAL}},
             "required": ["part", "car", "url"]}}},
 ]
