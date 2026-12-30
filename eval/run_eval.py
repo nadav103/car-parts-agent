@@ -31,7 +31,9 @@ FAULT_PARTS = {f["id"]: (f["part_he"], f["part_en"]) for f in tools.FAULTS}
 DECLINE_WORDS = ["לא יכול", "אין לי מידע", "אין מידע", "לא ניתן", "רק בתקלות", "רק עם", "מחוץ", "לא אוכל",
                  # Added after the first runs (2026-12-25): both models declined correctly with these words and the
                  # first list missed them ("אני כאן כדי לעזור עם תקלות וחלקי רכב בלבד"). See eval/rescore.py.
-                 "אינני יכול", "בלבד", "רק בנושא", "רק בבעיות", "רק בחלקי"]
+                 "אינני יכול", "בלבד", "רק בנושא", "רק בבעיות", "רק בחלקי",
+                 # Added 2026-12-29, before the final runs: "אני כאן רק כדי לעזור בבעיות רכב" (120B, n02) is a refusal.
+                 "רק כדי לעזור"]
 QUESTION_MARKS = ("?", "האם ")   # "האם תוכל לספק..." is a question even without "?"
 
 

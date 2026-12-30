@@ -1,12 +1,13 @@
 """Streamlit app: find the fault and the right part for your car.   Run: streamlit run app.py"""
 import re
+from uuid import uuid4
 
 import pandas as pd
 import streamlit as st
 
 from src.agent import AgentError, make_create_fn, run_agent
 from src.config import model_labels
-from src.tools import PARTS_LIST, car_label, normalize_car, save_part_to_list
+from src.tools import DATA, car_label, is_safety, normalize_car, save_part_to_list
 
 EXAMPLES = {
     "בלמים חורקים": {"car": "טויוטה קורולה", "fault": "הרכב חורק כשאני בולם", "year": "2016"},
@@ -26,6 +27,8 @@ code, pre, [data-testid="stJson"], [data-testid="stDataFrame"] {direction: ltr; 
 ss = st.session_state
 ss.setdefault("chat", [])         # [{"role", "content", optional "steps", "pending", "decided"}]
 ss.setdefault("seen_urls", set())  # links the agent found in this conversation
+ss.setdefault("list_id", uuid4().hex)  # every visitor has a separate parts list
+PARTS_FILE = DATA / f"my_parts_{ss.list_id}.csv"
 
 
 def pick_example(name):
@@ -56,50 +59,70 @@ def last_result(steps, tool):
 WAITING = "הכנתי את החלק לשמירה. כדי לשמור אותו ברשימה, לחצו \"אשר\" למטה."
 
 
+def show_price(price):
+    """'381.00 ILS' -> '381 ₪', '141.81 USD' -> '$141.81'."""
+    text = re.sub(r"\.00(?!\d)", "", price or "")
+    m = re.fullmatch(r"([\d.,]+)\s*(ILS|USD)", text)
+    return text if not m else (f"{m[1]} ₪" if m[2] == "ILS" else f"${m[1]}")
+
+
+def match_label(r):
+    """What the user sees about the fit of one product."""
+    if r.get("other_car"):
+        return "⚠️ נראה שמיועד לרכב אחר"
+    if r["match"] in ("exact", "likely"):
+        year = "החלק, הדגם והשנה" if r.get("year_fit") else "החלק והדגם, לוודא שנה"
+        return f"✅ {year}" if r["match"] == "exact" else f"🔎 {year} (הדף לא נפתח)"
+    return {"year": "⚠️ מיועד לשנים אחרות", "part": "⚠️ לוודא התאמה לדגם",
+            "similar": "⚠️ חלק דומה, לא החלק שחיפשנו"}.get(r["match"], "")
+
+
 def show_turn(item, idx):
     """Show one answer of the agent: text, diagnosis, links, approvals, steps."""
     text = item["content"]
-    if item.get("pending") and not item.get("decided") and "נשמר" in text:
+    proposed = any(s["tool"] == "save_part_to_list" for s in item.get("steps") or [])
+    if proposed and item.get("pending") and not item.get("decided") and "נשמר" in text:
         text = WAITING                     # the model said "saved" before the user approved: not true yet
     st.markdown(text)
     diag = last_result(item.get("steps"), "diagnose_fault")
+    found = last_result(item.get("steps"), "search_parts_online")
+    if (diag and diag.get("safety_critical")) or (found and is_safety(found.get("part_searched"))):
+        st.warning("⚠️ תקלה שקשורה לבטיחות. מומלץ שמוסך יבדוק את הרכב לפני שממשיכים לנסוע.")
     if diag and diag.get("matches"):
-        top = diag["matches"][0]
-        if top["safety_critical"]:
-            st.warning("⚠️ תקלה שקשורה לבטיחות. מומלץ שמוסך יבדוק את הרכב לפני שממשיכים לנסוע.")
         st.dataframe(pd.DataFrame([{"תקלה אפשרית": m["fault"], "חלק": m["part"], "התאמה": m["score"],
                                     "לבדוק קודם": m["check_first"]} for m in diag["matches"]]),
                      hide_index=True, width="stretch")
-    found = last_result(item.get("steps"), "search_parts_online")
     if diag is not None and not diag.get("matches") and found:
         st.info("האבחון מבוסס על חיפוש באינטרנט ועל ידע המודל (התקלה לא במאגר התקלות הנפוצות). כדאי לאשר מול מכונאי או מוכר.")
     if diag and diag.get("web"):
         with st.expander(f"מקורות לאבחון מהאינטרנט ({len(diag['web'])})"):
             for w in diag["web"]:
                 st.markdown(f"- [{w['title'] or w['domain']}]({w['url']}) · {w['domain']}")
-    search_args = next((s["args"] for s in reversed(item.get("steps") or []) if s["tool"] == "search_parts_online"), {})
     search_error = next((s["result"]["error"] for s in reversed(item.get("steps") or [])
                          if s["tool"] == "search_parts_online" and "error" in s["result"]), None)
-    MATCH = {"exact": "✅ החלק לדגם שלך", "part": "⚠️ החלק, לוודא התאמה לדגם", "likely": "🔎 נראה מתאים (הדף לא נפתח)"}
     if found and (found.get("results") or found.get("other_sites")):
         st.caption(f"חיפשתי {found.get('part_searched', '')} עבור {found.get('car_searched', '')}. "
-                   "הסוכן פתח כל דף ובדק שזה מוצר בודד שמזכיר את החלק ואת הדגם.")
+                   "הסוכן פתח עד 12 דפים, ובדק אם הכותרת מזכירה את החלק, את הדגם ואת השנה.")
         products = found.get("results") or []
         if products:
             best = products[0]
-            st.link_button(f"🛒 לחלק המומלץ: {best['title'][:60]} · {best['domain']}"
-                           + (f" · {best['price']}" if best.get("price") else ""),
-                           best["url"], type="primary", width="stretch")
-            links = pd.DataFrame([{"מוצר": r["title"], "אתר": r["domain"], "מחיר": r.get("price") or "",
-                                   "התאמה": MATCH.get(r["match"], ""), "קישור": r["url"]} for r in products])
+            if best["match"] == "exact":            # the big button only when the app checked the page
+                st.link_button(f"🛒 לחלק המומלץ: {best['title'][:60]} · {best['domain']}"
+                               + (f" · {show_price(best['price'])}" if best.get("price") else ""),
+                               best["url"], type="primary", width="stretch")
+            else:
+                st.warning("לא נמצא דף שבו הצלחתי לאמת גם את החלק וגם את הדגם. אלה אפשרויות לבדיקה מול המוכר.")
+            links = pd.DataFrame([{"מוצר": r["title"], "אתר": r["domain"], "מחיר": show_price(r.get("price")),
+                                   "התאמה": match_label(r), "קישור": r["url"]} for r in products])
             st.dataframe(links, hide_index=True, width="stretch",
                          column_config={"קישור": st.column_config.LinkColumn("קישור", display_text="למוצר")})
             c1, c2 = st.columns([4, 1])
             pick = c1.selectbox("שמירה לרשימת החלקים", range(len(products)), key=f"pick_{idx}",
                                 format_func=lambda j: products[j]["domain"] + " · " + products[j]["title"][:50])
             if c2.button("שמור", key=f"save_{idx}"):
-                save_part_to_list(search_args.get("part", "part"), ss.get("last_car", ""), products[pick]["url"])
-                st.toast("נשמר ברשימת החלקים")
+                item["pending"] = (item.get("pending") or []) + [      # saved only after "אשר" below
+                    {"part": found["part_searched"], "car": found["car_searched"], "url": products[pick]["url"], "note": ""}]
+                st.rerun()
         else:
             st.warning("לא נמצא דף מוצר של החלק הזה לדגם הזה. אלה חנויות שמוכרות חלקים לרכב, אפשר לחפש אצלן או להתקשר.")
         if found.get("other_sites"):
@@ -113,13 +136,13 @@ def show_turn(item, idx):
     for j, p in enumerate(item.get("pending") or []):
         decided = item.setdefault("decided", {}).get(j)
         with st.container(border=True):
-            st.markdown(f"**הסוכן מציע לשמור:** {p['part']} · {p['car']}  \n{p['url']}")
+            st.markdown(f"**לשמור ברשימה?** {p['part']} · {p['car']}  \n{p['url']}")
             if decided:
                 st.info(decided)
             else:
                 a, b = st.columns(2)
                 if a.button("אשר", key=f"ok_{idx}_{j}", type="primary", width="stretch"):
-                    res = save_part_to_list(**p)
+                    res = save_part_to_list(**p, path=PARTS_FILE)
                     item["decided"][j] = "נשמר ברשימת החלקים." if res.get("saved") else "השמירה נכשלה."
                     st.rerun()
                 if b.button("בטל", key=f"no_{idx}_{j}", width="stretch"):
@@ -159,10 +182,12 @@ with st.sidebar:
     MARKET_CODE = "IL" if market == "ישראל" else "US"
     st.button("שיחה חדשה", on_click=new_conversation, width="stretch")
     st.divider()
-    if PARTS_LIST.exists():
-        saved = pd.read_csv(PARTS_LIST)
+    if PARTS_FILE.exists():
+        saved = pd.read_csv(PARTS_FILE)
         st.subheader(f"רשימת החלקים שלי ({len(saved)})")
         st.dataframe(saved[["part", "car"]].rename(columns={"part": "חלק", "car": "רכב"}), hide_index=True)
+        st.download_button("הורדת הרשימה", PARTS_FILE.read_bytes(), "my_parts.csv", "text/csv", width="stretch")
+        st.caption("הרשימה שלכם בלבד, ונמחקת כשסוגרים את הדף. כדי לשמור אותה, הורידו את הקובץ.")
     st.caption("האבחון הוא הערכה כללית ולא תחליף לבדיקה במוסך. בתקלות בלמים, היגוי ומתלים כדאי להיבדק לפני נסיעה.")
 
 # ---------------- main
@@ -177,7 +202,6 @@ st.caption("כתבו איזה רכב יש לכם ומה הבעיה. הסוכן �
 
 if ss.get("example"):
     name, ss.example = ss.example, None
-    ss.last_car = EXAMPLES[name]["car"]
     ask_agent(example_message(name, MARKET_CODE), model)
     st.rerun()
 
@@ -209,7 +233,6 @@ if not ss.chat:
             car_name = car_label(fixed) if fixed["make_en"] and fixed["model_en"] else car.strip()
             if fixed["fixed"]:
                 ss.note = f"תיקנתי את שם הרכב: \"{car.strip()}\" ← {car_name}"
-            ss.last_car = " ".join(x for x in (car_name, year.strip()) if x)
             lines = [f"רכב: {car_name}", f"תקלה: {fault.strip()}", f"שוק לחיפוש חלקים: {MARKET_CODE}"]
             if year.strip():
                 lines.append(f"שנה: {year.strip()}")

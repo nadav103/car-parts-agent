@@ -25,9 +25,12 @@ Models and providers live in models.json. Never hard-code a model name or key in
   one it names the most likely part and says it is an estimate. At most ONE clarifying question
   (also enforced in run_agent). The agent never invents URLs: only links search_parts_online returned
   (enforced by remove_unknown_sites).
+- A product is "exact" only if its TITLE names the whole part and the car model (part_fit, model_fit) and its years
+  include the car's year (year_fit). Never go back to checking one word, or the whole page text.
 - search_parts_online opens candidate pages (_fetch_page: public http/https only) and keeps product pages.
   Page text never goes to the model; only title, price and match flags.
-- save_part_to_list is a write tool: the loop only proposes it; the app saves after the user approves.
+- save_part_to_list is a write tool: the loop only proposes it; the app saves after the user approves,
+  to a separate file for every user.
 - UI text, README, commit messages and Pull Requests in Hebrew; code and comments in English.
   No tracebacks in the UI.
 
