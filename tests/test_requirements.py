@@ -295,3 +295,42 @@ def test_question_is_answered_after_an_interrupted_run(monkeypatch):
     at.run()                                                                       # any next run answers it
     assert [m["role"] for m in at.session_state.chat] == ["user", "assistant"]
     assert not at.exception and len(runs) == 2
+
+
+# ---------- front and rear: a swapped letter must not give a part for the other side (live app, 2026-12-30)
+@pytest.mark.parametrize("text,expected", [
+    ("פנס דקמי לא עובד", "פנס קדמי לא עובד"), ("הפנס הדקמי", "הפנס הקדמי"), ("פנס אחרוי", "פנס אחורי"),
+    ("פנס אחורי ופנס קדמי", "פנס אחורי ופנס קדמי"), ("מיני קופר ימני", "מיני קופר ימני"), ("", "")])
+def test_swapped_letters_in_front_and_rear(text, expected):
+    assert tools.fix_front_rear(text) == expected
+
+
+def test_front_light_is_in_the_knowledge_base_and_rear_light_is_not_a_headlight():
+    def ids(text):
+        return [m["fault_id"] for m in tools._known_faults(text)["matches"]]
+    assert ids("פנס קדמי לא עובד") == ["headlight_bulb"]
+    assert "headlight_bulb" not in ids("פנס אחורי לא עובד")
+
+
+def test_retyped_car_keeps_the_users_own_fault(monkeypatch):
+    """The whole flow of the live app: form with a typo, unknown car, right car. The fault must stay "front"."""
+    from streamlit.testing.v1 import AppTest
+    monkeypatch.setattr(tools, "_ddgs_search", lambda q, region, n: [])
+
+    def model(messages):
+        if messages[-1]["role"] == "tool":
+            return {"content": "לדוגמה: סוזוקי גלדורה, פנס אחורי", "tool_calls": []}         # what the real model wrote
+        args = json.dumps({"part": "נורת פנס", "part_en": "bulb", "make": "סוזוקי", "model": "גלדורה"})
+        return {"content": "", "tool_calls": [{"id": "1", "type": "function", "function": {
+            "name": "search_parts_online", "arguments": args}}]}
+    monkeypatch.setattr(agent, "make_create_fn", lambda label: model)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    at.text_input(key="f_car").set_value("סוזוקי גלדורה")
+    at.text_area(key="f_fault").set_value("פנס דקמי לא עובד")
+    next(b for b in at.button if b.label == "מצא תקלה וחלק").click().run()
+    assert "פנס קדמי" in at.session_state.chat[0]["content"]
+    assert "אחורי" not in at.session_state.chat[1]["content"] and "לא מצאנו רכב" in at.session_state.chat[1]["content"]
+    at.text_input[0].set_value("סוזוקי סוויפט 2015")
+    next(b for b in at.button if b.label == "חפש שוב").click().run()
+    assert "פנס קדמי לא עובד" in at.session_state.chat[2]["content"] and "סוויפט" in at.session_state.chat[2]["content"]
+    assert not at.exception

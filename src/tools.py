@@ -142,6 +142,25 @@ def normalize_car(text):
     return result
 
 
+FRONT_REAR = {"".join(sorted(w)): w for w in ("קדמי", "קדמית", "קדמיים", "קדמיות", "אחורי", "אחורית", "אחוריים", "אחוריות")}
+
+
+def fix_front_rear(text):
+    """Fix swapped letters in "front" and "rear" ("דקמי" -> "קדמי"). Not a tool for the model: the app calls it.
+    A wrong side means a wrong part: on 2026-12-30 the model read "פנס דקמי" as a REAR light."""
+    def fix(m):
+        word = m.group()
+        if word in FRONT_REAR.values():
+            return word
+        for prefix in ("", "ה", "ב", "ל", "ו"):
+            if word.startswith(prefix):
+                right = FRONT_REAR.get("".join(sorted(word[len(prefix):])))
+                if right:
+                    return prefix + right
+        return word
+    return re.sub(r"[א-ת]+", fix, text or "")
+
+
 def car_label(car, lang="he"):
     """'סוזוקי סוויפט 2015' from normalize_car's result, or the original text if nothing was found."""
     if not (car["make_en"] or car["model_en"]):
