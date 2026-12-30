@@ -7,7 +7,7 @@ import streamlit as st
 
 from src.agent import AgentError, make_create_fn, run_agent
 from src.config import model_labels
-from src.tools import DATA, car_label, is_safety, normalize_car, save_part_to_list
+from src.tools import DATA, car_label, fix_front_rear, is_safety, normalize_car, save_part_to_list
 
 EXAMPLES = {
     "בלמים חורקים": {"car": "טויוטה קורולה", "fault": "הרכב חורק כשאני בולם", "year": "2016"},
@@ -77,9 +77,18 @@ def match_label(r):
             "similar": "⚠️ חלק דומה, לא החלק שחיפשנו"}.get(r["match"], "")
 
 
-def retype_car(found, idx):
-    """The car was not found, not even on the web: ask for its name again and go on with the same fault."""
-    st.warning(f"לא מצאנו רכב בשם \"{found.get('car_searched', '')}\", גם לא בחיפוש באינטרנט. אולי יש טעות בשם.")
+def car_not_found(steps):
+    """The fixed message for a car that is not on the web, or None. It replaces the model's own text, which
+    once gave the same wrong car as an example of a correct name."""
+    found = last_result(steps, "search_parts_online")
+    if not found or found.get("car_found_online") is not False:
+        return None
+    return (f"לא מצאנו רכב בשם \"{found.get('car_searched', '')}\", גם לא בחיפוש באינטרנט. "
+            "אולי יש טעות בשם. כדי להמשיך, הקלידו שוב את היצרן והדגם.")
+
+
+def retype_car(idx):
+    """Ask for the car's name again and go on with the same fault."""
     if idx != len(ss.chat) - 1:            # an old answer: the user already typed again
         return
     with st.form(f"retype_{idx}"):
@@ -95,7 +104,11 @@ def show_turn(item, idx):
     proposed = any(s["tool"] == "save_part_to_list" for s in item.get("steps") or [])
     if proposed and item.get("pending") and not item.get("decided") and "נשמר" in text:
         text = WAITING                     # the model said "saved" before the user approved: not true yet
-    st.markdown(text)
+    missing = car_not_found(item.get("steps"))
+    if missing:
+        st.warning(missing)
+    else:
+        st.markdown(text)
     diag = last_result(item.get("steps"), "diagnose_fault")
     found = last_result(item.get("steps"), "search_parts_online")
     if (diag and diag.get("safety_critical")) or (found and is_safety(found.get("part_searched"))):
@@ -104,7 +117,7 @@ def show_turn(item, idx):
         st.dataframe(pd.DataFrame([{"תקלה אפשרית": m["fault"], "חלק": m["part"], "התאמה": m["score"],
                                     "לבדוק קודם": m["check_first"]} for m in diag["matches"]]),
                      hide_index=True, width="stretch")
-    if diag is not None and not diag.get("matches") and found:
+    if diag is not None and not diag.get("matches") and found and not missing:
         st.info("האבחון מבוסס על חיפוש באינטרנט ועל ידע המודל (התקלה לא במאגר התקלות הנפוצות). כדאי לאשר מול מכונאי או מוכר.")
     if diag and diag.get("web"):
         with st.expander(f"מקורות לאבחון מהאינטרנט ({len(diag['web'])})"):
@@ -112,8 +125,8 @@ def show_turn(item, idx):
                 st.markdown(f"- [{w['title'] or w['domain']}]({w['url']}) · {w['domain']}")
     search_error = next((s["result"]["error"] for s in reversed(item.get("steps") or [])
                          if s["tool"] == "search_parts_online" and "error" in s["result"]), None)
-    if found and found.get("car_found_online") is False:
-        retype_car(found, idx)
+    if missing:
+        retype_car(idx)
         found = None                       # nothing to show below: no shops and no parts for this car
     if found and found.get("car_known") is False:
         st.warning(f"הדגם \"{found.get('car_searched', '')}\" לא נמצא ברשימת הדגמים שלנו. כדאי לוודא שהשם נכון. "
@@ -179,6 +192,7 @@ def ask_agent(text):
     """Add the question to the chat. answer_last_question() answers it below, after the page is drawn."""
     if "שוק לחיפוש חלקים" not in text:
         text += f"\n(שוק לחיפוש חלקים: {MARKET_CODE})"
+    text = fix_front_rear(text)
     ss.chat.append({"role": "user", "content": text})
 
 
@@ -189,7 +203,7 @@ def answer_last_question(model):
     try:
         with st.spinner("הסוכן מאבחן את התקלה ומחפש חלקים..."):
             out = run_agent(history, make_create_fn(model), ss.seen_urls)
-        ss.chat.append({"role": "assistant", "content": out["answer"] or "לא התקבלה תשובה. נסו שוב.",
+        ss.chat.append({"role": "assistant", "content": car_not_found(out["steps"]) or out["answer"] or "לא התקבלה תשובה. נסו שוב.",
                         "steps": out["steps"], "pending": out["pending"], "requests": out["requests"]})
     except AgentError as e:
         ss.chat.pop()
@@ -233,50 +247,54 @@ if ss.get("example"):
 
 if ss.get("retype"):
     car, ss.retype = ss.retype, None
-    ask_agent(f"הרכב הנכון: {car}\nחפש שוב חלק לאותה תקלה.")
+    first = next((m["content"] for m in ss.chat if m["role"] == "user"), "")
+    fault = re.search(r"^תקלה: (.+)", first, re.M)            # the user's own words, if the form was used
+    ask_agent(f"הרכב הנכון: {car}\nחפש שוב חלק לאותה תקלה" + (f": {fault[1]}" if fault else "."))
     st.rerun()
 
+start = st.empty()                # one placeholder: the examples and the form disappear at once after a question
 if not ss.chat:
-    st.markdown("**דוגמאות (לחיצה שולחת מיד):**")
-    for col, name in zip(st.columns(len(EXAMPLES)), EXAMPLES):
-        col.button(name, on_click=pick_example, args=(name,), width="stretch")
+    with start.container():
+        st.markdown("**דוגמאות (לחיצה שולחת מיד):**")
+        for col, name in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+            col.button(name, on_click=pick_example, args=(name,), width="stretch")
 
-    with st.form("car_form"):
-        c1, c2 = st.columns([1, 2])
-        car = c1.text_input("רכב (יצרן ודגם) *", key="f_car", placeholder="למשל: טויוטה קורולה")
-        fault = c2.text_area("מה הבעיה? *", key="f_fault", height=100,
-                             placeholder="למשל: הרכב חורק כשאני בולם")
-        with st.expander("פרטים נוספים (לא חובה, משפר את הדיוק)"):
-            a, b, c = st.columns(3)
-            year = a.text_input("שנת ייצור", key="f_year", placeholder="2016")
-            fuel = b.selectbox("סוג מנוע", list(FUELS), key="f_fuel")
-            dtc = c.text_input("קוד שגיאה מהמחשב", key="f_dtc", placeholder="P0301")
-            d, e = st.columns(2)
-            engine = d.text_input("נפח מנוע", key="f_engine", placeholder="1.6")
-            vin = e.text_input("מספר שלדה (VIN)", key="f_vin", placeholder="17 תווים")
-        go = st.form_submit_button("מצא תקלה וחלק", type="primary", width="stretch")
+        with st.form("car_form"):
+            c1, c2 = st.columns([1, 2])
+            car = c1.text_input("רכב (יצרן ודגם) *", key="f_car", placeholder="למשל: טויוטה קורולה")
+            fault = c2.text_area("מה הבעיה? *", key="f_fault", height=100,
+                                 placeholder="למשל: הרכב חורק כשאני בולם")
+            with st.expander("פרטים נוספים (לא חובה, משפר את הדיוק)"):
+                a, b, c = st.columns(3)
+                year = a.text_input("שנת ייצור", key="f_year", placeholder="2016")
+                fuel = b.selectbox("סוג מנוע", list(FUELS), key="f_fuel")
+                dtc = c.text_input("קוד שגיאה מהמחשב", key="f_dtc", placeholder="P0301")
+                d, e = st.columns(2)
+                engine = d.text_input("נפח מנוע", key="f_engine", placeholder="1.6")
+                vin = e.text_input("מספר שלדה (VIN)", key="f_vin", placeholder="17 תווים")
+            go = st.form_submit_button("מצא תקלה וחלק", type="primary", width="stretch")
 
-    if go:
-        if not car.strip() or not fault.strip():
-            st.warning("צריך למלא לפחות את הרכב ואת תיאור הבעיה.")
-        else:
-            fixed = normalize_car(car)
-            car_name = car_label(fixed) if fixed["make_en"] and fixed["model_en"] else car.strip()
-            if fixed["fixed"]:
-                ss.note = f"תיקנתי את שם הרכב: \"{car.strip()}\" ← {car_name}"
-            lines = [f"רכב: {car_name}", f"תקלה: {fault.strip()}", f"שוק לחיפוש חלקים: {MARKET_CODE}"]
-            if year.strip():
-                lines.append(f"שנה: {year.strip()}")
-            if FUELS[fuel]:
-                lines.append(f"סוג מנוע: {fuel} ({FUELS[fuel]})")
-            if engine.strip():
-                lines.append(f"נפח מנוע: {engine.strip()}")
-            if dtc.strip():
-                lines.append(f"קוד שגיאה: {dtc.strip()}")
-            if vin.strip():
-                lines.append(f"VIN: {vin.strip()}")
-            ask_agent("\n".join(lines))
-            st.rerun()
+        if go:
+            if not car.strip() or not fault.strip():
+                st.warning("צריך למלא לפחות את הרכב ואת תיאור הבעיה.")
+            else:
+                fixed = normalize_car(car)
+                car_name = car_label(fixed) if fixed["make_en"] and fixed["model_en"] else car.strip()
+                if fixed["fixed"]:
+                    ss.note = f"תיקנתי את שם הרכב: \"{car.strip()}\" ← {car_name}"
+                lines = [f"רכב: {car_name}", f"תקלה: {fault.strip()}", f"שוק לחיפוש חלקים: {MARKET_CODE}"]
+                if year.strip():
+                    lines.append(f"שנה: {year.strip()}")
+                if FUELS[fuel]:
+                    lines.append(f"סוג מנוע: {fuel} ({FUELS[fuel]})")
+                if engine.strip():
+                    lines.append(f"נפח מנוע: {engine.strip()}")
+                if dtc.strip():
+                    lines.append(f"קוד שגיאה: {dtc.strip()}")
+                if vin.strip():
+                    lines.append(f"VIN: {vin.strip()}")
+                ask_agent("\n".join(lines))
+                st.rerun()
 
 for i, item in enumerate(ss.chat):
     with st.chat_message(item["role"]):
