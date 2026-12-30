@@ -61,6 +61,9 @@ python data/build_faults.py   # בונה את data/faults.json (כבר קיים 
 streamlit run app.py
 ```
 
+**אחרי מיזוג של שינוי בקוד:** אם האפליקציה החיה מציגה `ImportError`, נשאר לה קוד ישן בזיכרון. מפעילים אותה מחדש:
+Manage app, ואז ⋮, ואז Reboot app.
+
 ## משתני סביבה
 - `GROQ_API_KEY`: המפתח של Groq. במחשב הוא בקובץ `.env` (שלא עולה ל-GitHub), ובאפליקציה החיה ב-Secrets של Streamlit.
 - `OPENROUTER_API_KEY`: לא חובה, לספק חלופי.
