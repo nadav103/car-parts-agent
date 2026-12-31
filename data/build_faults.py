@@ -108,7 +108,7 @@ fault("cabin_filter", "פילטר מזגן סתום", "Clogged cabin air filter"
       check_he="זה חלק זול שקל להחליף לבד.")
 fault("headlight_bulb", "נורת פנס שרופה", "Burnt headlight bulb", "נורת פנס ראשי", "headlight bulb",
       [["פנס", "לא דולק"], ["פנס", "קדמי", "לא עובד"], ["אור", "לא עובד"], ["נורה", "שרופה"], ["headlight", "out"], ["bulb"]],
-      check_he="לבדוק את סוג הנורה בספר הרכב (H4, H7 וכו').")
+      check_he="לבדוק את סוג הנורה בספר הרכב (H4, H7 וכו'). אם הנורה תקינה, צריך פנס שלם: כתבו \"אני צריך פנס קדמי\".")
 fault("wiper_blades", "מגבים שחוקים", "Worn wiper blades", "להבי מגבים", "wiper blades",
       [["מגב"], ["wiper"]], check_he="למדוד את אורך המגב בכל צד.")
 fault("egr_valve", "שסתום EGR סתום", "Clogged EGR valve", "שסתום EGR", "EGR valve",

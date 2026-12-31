@@ -375,7 +375,9 @@ EXTRA = {"חשמל", "ראש", "ערכ", "סט", "מקור", "קדמ", "אחור
 ENOUGH = {"רפיד", "בולמ", "מדחס", "pad", "shock", "compressor", "axle"}      # this word alone already names the part
 # "מכסה רדיאטור" is not a radiator, "axle shaft seal" is not an axle
 ACCESSORY = {"מכס", "אטמ", "כיסוי", "צינור", "תושב", "ברג", "seal", "cap", "cover", "bolt", "bracket", "hose", "gasket", "פול",
-             "pulley", "תיקונ", "repair"}
+             "pulley", "תיקונ", "repair", "ערפל", "אית", "fog", "signal"}     # a fog lamp is not a headlight
+FRONT = re.compile(r"(?<![א-ת])[הלבמו]?(?:קי?דמי(?:ת|ים|ות)?|פנס(?:ים)? ראשי(?:ים)?)(?![א-ת])|\bfront\b|\bheadl(?:ight|amp)", re.I)
+REAR = re.compile(r"(?<![א-ת])[הלבמו]?אחורי(?:ת|ים|ות)?(?![א-ת])|\brear\b|\btail ?l(?:ight|amp)", re.I)
 
 
 def _stem(word):
@@ -413,6 +415,16 @@ def _part_options(name):
     return options
 
 
+def wrong_side(names, title):
+    """True if we need a front part and the title names only a rear one, or the other way round."""
+    want = " | ".join(names)
+    front, rear = bool(FRONT.search(want)), bool(REAR.search(want))
+    if front == rear:                                   # no side in the name of the part: both sides are fine
+        return False
+    mine, other = (FRONT, REAR) if front else (REAR, FRONT)
+    return bool(other.search(title or "")) and not mine.search(title or "")
+
+
 def part_fit(names, title):
     """ "full": the title names the whole part. "similar": only its main word ("משאבת מים" when we need
     "משאבת בלמים"). None: another product."""
@@ -423,7 +435,7 @@ def part_fit(names, title):
         hebrew = bool(re.search(r"[א-ת]", name))
         for option in _part_options(name):
             if all(w in found for w in option) or any(w in ENOUGH and w in found for w in option):
-                return "similar" if accessory else "full"
+                return "similar" if accessory or wrong_side(names, title) else "full"
             similar = similar or (option[0] if hebrew else option[-1]) in found      # main word
     return "similar" if similar else None
 
@@ -528,7 +540,7 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
     """Find PRODUCT PAGES of this part for this car.
     1. Fixes the car name, and runs several searches at the same time (Hebrew and English).
     2. Drops sites that are not shops, search engines and duplicates.
-    3. Opens the best 12 candidates and checks each page: is it one product (not a list), does its title name
+    3. Opens the best 16 candidates and checks each page: is it one product (not a list), does its title name
        the whole part, the car model and the year, and what is the price.
     Returns "results" (product pages, best first) and "other_sites" (shops that only have general pages)."""
     search_fn = search_fn or _ddgs_search
@@ -557,6 +569,9 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
     else:
         queries = [(f"{part_he} {m_he}", "il-he"), (f"{part_he} ל{car.get('model_he') or model} {year or ''}".strip(), "il-he"),
                    (f"{part_he} {m_he} מחיר", "il-he"), (f"{m_en} {part_en}", "il-he")]
+        if "פנס קדמי" in part_he or "פנס ראשי" in part_he:              # shops use both names for the same part
+            other = part_he.replace("קדמי", "ראשי") if "קדמי" in part_he else part_he.replace("ראשי", "קדמי")
+            queries.append((f"{other} {m_he} {year or ''}".strip(), "il-he"))
 
     raw, errors, about_car, car_checked = [], [], [], car_known
     # A car that is not in cars.json: search for the car itself too, to see if it exists on the web.
@@ -636,8 +651,8 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
         return "exact" if opened else "likely"
 
     with ThreadPoolExecutor(max_workers=8) as pool:
-        checked = list(pool.map(check, cands[:12]))
-    allc = checked + cands[12:]
+        checked = list(pool.map(check, cands[:16]))
+    allc = checked + cands[16:]
     for c in allc:
         c["match"] = judge(c)
     allc.sort(key=lambda c: (MATCH_ORDER[c["match"]], c["other_car"], not (c["part_fit"] == "full" and c["model"]),
@@ -655,7 +670,8 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
             "queries": [q for q, _ in queries], "market": market,
             "results": products[:MAX_RESULTS], "other_sites": others[:5],
             "note": "match: exact = the app opened the page: one product, and its title names the part and the car model. "
-                    "likely = same, but the page could not be opened. year = made for other years, not this car. "
+                    "likely = same, by the title of the search result: the shop blocked the app's server, but the link usually "
+                    "opens for the user, so do not say that it does not open. year = made for other years, not this car. "
                     "part = the right part, but the title does not name this car model. "
                     "similar = a DIFFERENT part with a similar name: do not recommend it. "
                     "other_car true = the title names another vehicle: do not recommend it. "
