@@ -72,7 +72,7 @@ def match_label(r):
         return "⚠️ נראה שמיועד לרכב אחר"
     if r["match"] in ("exact", "likely"):
         year = "החלק, הדגם והשנה" if r.get("year_fit") else "החלק והדגם, לוודא שנה"
-        return f"✅ {year}" if r["match"] == "exact" else f"🔎 {year} (הדף לא נפתח)"
+        return f"✅ {year}" if r["match"] == "exact" else f"🔎 {year} (לפי הכותרת)"
     return {"year": "⚠️ מיועד לשנים אחרות", "part": "⚠️ לוודא התאמה לדגם",
             "similar": "⚠️ חלק דומה, לא החלק שחיפשנו"}.get(r["match"], "")
 
@@ -133,7 +133,7 @@ def show_turn(item, idx):
                    "חיפשנו לפי מה שכתבתם.")
     if found and (found.get("results") or found.get("other_sites")):
         st.caption(f"חיפשתי {found.get('part_searched', '')} עבור {found.get('car_searched', '')}. "
-                   "הסוכן פתח עד 12 דפים, ובדק אם הכותרת מזכירה את החלק, את הדגם ואת השנה.")
+                   "הסוכן בדק עד 16 דפים: האם הכותרת מזכירה את החלק, את הדגם ואת השנה.")
         products = found.get("results") or []
         if products:
             best = products[0]
@@ -141,6 +141,9 @@ def show_turn(item, idx):
                 st.link_button(f"🛒 לחלק המומלץ: {best['title'][:60]} · {best['domain']}"
                                + (f" · {show_price(best['price'])}" if best.get("price") else ""),
                                best["url"], type="primary", width="stretch")
+            elif best["match"] == "likely":         # many Israeli shops block servers abroad, not the user
+                st.info("🔎 לפי הכותרת אלה החלק והדגם הנכונים, אבל החנות חסמה את הבדיקה האוטומטית של האפליקציה. "
+                        "הקישור בדרך כלל נפתח אצלכם. לפני קנייה כדאי לוודא התאמה מול המוכר.")
             else:
                 st.warning("לא נמצא דף שבו הצלחתי לאמת גם את החלק וגם את הדגם. אלה אפשרויות לבדיקה מול המוכר.")
             links = pd.DataFrame([{"מוצר": r["title"], "אתר": r["domain"], "מחיר": show_price(r.get("price")),

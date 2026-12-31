@@ -379,3 +379,23 @@ def test_every_user_has_a_separate_list(tmp_path):
     a, b = tmp_path / "a.csv", tmp_path / "b.csv"
     save_part_to_list("רפידות", "קורולה", "https://shop.example/a", path=a)
     assert a.exists() and not b.exists()
+
+
+@pytest.mark.parametrize("part,part_en,title,expected", [
+    ("פנס קדמי", "headlight", "פנס אחורי סוזוקי סוויפט שמאל (2008-2010)", "similar"),      # was "full" until 2026-12-31
+    ("פנס אחורי", "tail light", "סוזוקי סוויפט פנס ראשי ימין (מתאים לשנים 2007-2010)", "similar"),
+    ("פנס קדמי", "headlight", "סוזוקי סוויפט פנס ראשי ימין (מתאים לשנים 2007-2010)", "full"),
+    ("פנס אחורי", "tail light", "פנס אחורי סוויפט 08-10 שמאל", "full"),
+    ("פנס קדמי", "headlight", "פנס ערפל קדמי שמאל לסוזוקי סוויפט 2006-2011", "similar"),
+    ("רפידות בלם קדמיות", "front brake pads", "רפידות בלם אחוריות סוזוקי סוויפט", "similar"),
+    ("רפידות בלם קדמיות", "front brake pads", "רפידות בלם קדמי ואחורי סוזוקי סוויפט", "full"),
+    ("רפידות בלם", "brake pads", "רפידות בלם אחוריות סוזוקי סוויפט", "full")])
+def test_front_part_is_not_a_rear_part(part, part_en, title, expected):
+    assert tools.part_fit((part, part_en), title) == expected
+
+
+def test_both_names_of_a_headlight_are_searched():
+    asked = []
+    search_parts_online("פנס קדמי", "סוזוקי", "סוויפט", 2009, "IL", part_en="headlight",
+                        search_fn=lambda q, region, n: asked.append(q) or [], fetch_fn=lambda u: None)
+    assert any("פנס ראשי" in q for q in asked) and any("פנס קדמי" in q for q in asked)
