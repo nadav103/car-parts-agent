@@ -8,18 +8,18 @@
 <line x1="70" x2="690" y1="90.0" y2="90.0" stroke="#e5e7eb"/><text x="60" y="95.0" text-anchor="end" font-size="14" fill="#555">0.9</text>
 <line x1="70" x2="690" y1="30.0" y2="30.0" stroke="#e5e7eb"/><text x="60" y="35.0" text-anchor="end" font-size="14" fill="#555">1.0</text>
 <text x="20" y="180.0" font-size="15" fill="#333" text-anchor="middle" transform="rotate(-90 20 180.0)">P&#770;succ = c/R</text>
-<line x1="225.0" x2="225.0" y1="164.4" y2="48.0" stroke="#2563a8" stroke-width="3"/>
-<line x1="211.0" x2="239.0" y1="164.4" y2="164.4" stroke="#2563a8" stroke-width="3"/>
-<line x1="211.0" x2="239.0" y1="48.0" y2="48.0" stroke="#2563a8" stroke-width="3"/>
-<circle cx="225.0" cy="81.4" r="8" fill="#2563a8"/>
-<text x="249.0" y="97.4" font-size="17" font-weight="700" fill="#111">32/35</text>
-<text x="249.0" y="118.4" font-size="14" fill="#444">[0.78, 0.97]</text>
+<line x1="225.0" x2="225.0" y1="161.0" y2="47.2" stroke="#2563a8" stroke-width="3"/>
+<line x1="211.0" x2="239.0" y1="161.0" y2="161.0" stroke="#2563a8" stroke-width="3"/>
+<line x1="211.0" x2="239.0" y1="47.2" y2="47.2" stroke="#2563a8" stroke-width="3"/>
+<circle cx="225.0" cy="80.0" r="8" fill="#2563a8"/>
+<text x="249.0" y="96.0" font-size="17" font-weight="700" fill="#111">33/36</text>
+<text x="249.0" y="117.0" font-size="14" fill="#444">[0.78, 0.97]</text>
 <text x="225.0" y="360" font-size="17" text-anchor="middle" fill="#111">GPT-OSS 20B</text>
-<line x1="535.0" x2="535.0" y1="89.4" y2="30.0" stroke="#c2410c" stroke-width="3"/>
-<line x1="521.0" x2="549.0" y1="89.4" y2="89.4" stroke="#c2410c" stroke-width="3"/>
-<line x1="521.0" x2="549.0" y1="30.0" y2="30.0" stroke="#c2410c" stroke-width="3"/>
-<circle cx="535.0" cy="30.0" r="8" fill="#c2410c"/>
-<text x="559.0" y="46.0" font-size="17" font-weight="700" fill="#111">35/35</text>
-<text x="559.0" y="67.0" font-size="14" fill="#444">[0.90, 1.00]</text>
+<line x1="535.0" x2="535.0" y1="115.0" y2="33.0" stroke="#c2410c" stroke-width="3"/>
+<line x1="521.0" x2="549.0" y1="115.0" y2="115.0" stroke="#c2410c" stroke-width="3"/>
+<line x1="521.0" x2="549.0" y1="33.0" y2="33.0" stroke="#c2410c" stroke-width="3"/>
+<circle cx="535.0" cy="46.7" r="8" fill="#c2410c"/>
+<text x="559.0" y="62.7" font-size="17" font-weight="700" fill="#111">35/36</text>
+<text x="559.0" y="83.7" font-size="14" fill="#444">[0.86, 1.00]</text>
 <text x="535.0" y="360" font-size="17" text-anchor="middle" fill="#111">GPT-OSS 120B</text>
-<text x="380.0" y="388" font-size="13" text-anchor="middle" fill="#555">95% Wilson interval, R = 35. The axis starts at 0.5</text></svg>
+<text x="380.0" y="388" font-size="13" text-anchor="middle" fill="#555">95% Wilson interval, R = 36. The axis starts at 0.5</text></svg>

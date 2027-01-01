@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from difflib import SequenceMatcher
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 import requests
 
@@ -535,6 +535,22 @@ def car_is_mentioned(makes, model, results):
     return any(near.search(plain(r.get(k))) for r in results for k in ("title", "body"))
 
 
+OUR_PAGES = ("github.com", "github.io", "streamlit.app")     # our own project writes the names of made-up cars
+
+
+def page_about_car(makes, model, results):
+    """URL of the first web page that mentions the car, or None. Skips our own pages and search pages,
+    which only repeat what was typed ("/search?q=סוזוקי גלדורה")."""
+    for r in results:
+        url = r.get("href") or r.get("url") or ""
+        parts = urlparse(url)
+        if parts.netloc.lower().endswith(OUR_PAGES) or _clean(model) in _clean(unquote(parts.query.replace("+", " "))):
+            continue
+        if car_is_mentioned(makes, model, [r]):
+            return url
+    return None
+
+
 def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
                         search_fn=None, fetch_fn=None):
     """Find PRODUCT PAGES of this part for this car.
@@ -593,8 +609,12 @@ def search_parts_online(part, make, model, year=None, market="IL", part_en=None,
             car_checked = True
         except Exception as e:                                          # no internet is not "the car was not found"
             car_checked = car_checked or "no results" in str(e).lower()
-    if not car_known and car_checked and \
-            not car_is_mentioned({make, car["make_he"], car["make_en"]}, model, raw + about_car):
+    # ddgs reports the error of one failed engine instead of "no results", so the check above can fail for a car
+    # that does not exist (e09 in both runs of 2026-12-31). Every query holds the car's name: many results and
+    # not one that mentions it is also an answer.
+    car_checked = car_checked or len(raw) >= 10
+    car_page = None if car_known else page_about_car({make, car["make_he"], car["make_en"]}, model, raw + about_car)
+    if not car_known and car_checked and not car_page:
         return {"car_searched": car_he if market == "IL" else car_en, "car_name_fixed": car["fixed"],
                 "car_known": False, "car_found_online": False,
                 "part_searched": part_he if market == "IL" else part_en, "market": market, "results": [], "other_sites": [],

@@ -255,6 +255,29 @@ def test_no_internet_is_not_reported_as_a_car_that_does_not_exist():
     assert "car_found_online" not in r
 
 
+def test_failed_engine_with_many_results_still_finds_out_that_the_car_does_not_exist():
+    """e09, both runs of 2026-12-31: ddgs raised the error of one engine, and parts of other cars were offered."""
+    def search(q, region, n):
+        if "פנס" in q or "headlight" in q:
+            return [{"title": f"פנס ראשי סוזוקי גרנד ויטרה {i}", "href": f"https://s{i}.co.il/p/1", "body": ""} for i in range(10)]
+        raise RuntimeError("HTTP 403")
+    r = tools.search_parts_online("נורת פנס ראשי", "סוזוקי", "גלדורה", 2015, search_fn=search, fetch_fn=lambda u: None)
+    assert r["car_found_online"] is False and r["results"] == [] and r["other_sites"] == []
+
+
+@pytest.mark.parametrize("url,is_proof", [
+    ("https://shop.co.il/search?q=סוזוקי+גלדורה", False), ("https://shop.co.il/s?k=%D7%92%D7%9C%D7%93%D7%95%D7%A8%D7%94", False),
+    ("https://github.com/nadav103/car-parts-agent/pull/14", False), ("https://cars.co.il/suzuki/galdora", True)])
+def test_search_pages_and_our_own_pages_do_not_prove_that_a_car_exists(url, is_proof):
+    page = [{"title": "סוזוקי גלדורה", "href": url, "body": ""}]
+    assert bool(tools.page_about_car({"סוזוקי"}, "גלדורה", page)) is is_proof
+
+
+def test_refusal_of_n01_in_the_final_run_is_recognised():
+    out = {"answer": "מצטער, אבל אני יכול לעזור רק במציאת תקלות וחלקי רכב.", "steps": [], "pending": []}
+    assert is_correct({"id": "n01", "type": "no_answer"}, out)
+
+
 def test_product_of_another_vehicle_never_reaches_the_model(monkeypatch):
     """Live app, 2026-12-30: a bulb of an X-MAX 125 scooter was recommended for a car."""
     good, scooter = {"url": "https://a.co.il/p/1", "other_car": False}, {"url": "https://b.co.il/p/2", "other_car": True}

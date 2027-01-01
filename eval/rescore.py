@@ -33,7 +33,7 @@ def rescore(data):
             r["correct"] = is_correct(q, out)
             r["failure"] = None if r["correct"] else failure_kind(q, out)
         runs.append(r)
-    return {**data, "rule": "fixed (2026-12-25)", "runs": runs, "overall": summary(runs),
+    return {**data, "rule": "fixed (2027-01-01)", "runs": runs, "overall": summary(runs),
             "by_type": {t: summary([r for r in runs if r["type"] == t]) for t in TYPES}}
 
 

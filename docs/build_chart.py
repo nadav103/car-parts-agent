@@ -7,6 +7,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from eval.run_eval import wilson  # noqa: E402
+
 W, H, LEFT, RIGHT, TOP, BOTTOM = 720, 400, 70, 30, 30, 70
 Y_MIN = 0.5
 COLORS = ["#2563a8", "#c2410c", "#4d7c0f"]
@@ -30,7 +33,7 @@ def build(files):
     step = (W - LEFT - RIGHT) / len(data)
     for i, d in enumerate(data):
         o, x, color = d["overall"], LEFT + step * (i + 0.5), COLORS[i % len(COLORS)]
-        p, (lo, hi) = o["c"] / o["R"], o["wilson95"]
+        p, (lo, hi) = o["c"] / o["R"], wilson(o["c"], o["R"])      # exact: the saved values are already rounded
         out += [f'<line x1="{x}" x2="{x}" y1="{y(lo):.1f}" y2="{y(hi):.1f}" stroke="{color}" stroke-width="3"/>']
         out += [f'<line x1="{x - 14}" x2="{x + 14}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{color}" stroke-width="3"/>'
                 for v in (lo, hi)]
