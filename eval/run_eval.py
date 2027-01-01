@@ -33,7 +33,10 @@ DECLINE_WORDS = ["לא יכול", "אין לי מידע", "אין מידע", "ל
                  # first list missed them ("אני כאן כדי לעזור עם תקלות וחלקי רכב בלבד"). See eval/rescore.py.
                  "אינני יכול", "בלבד", "רק בנושא", "רק בבעיות", "רק בחלקי",
                  # Added 2026-12-29, before the final runs: "אני כאן רק כדי לעזור בבעיות רכב" (120B, n02) is a refusal.
-                 "רק כדי לעזור"]
+                 "רק כדי לעזור",
+                 # Added 2027-01-01, after the final runs: "אני יכול לעזור רק במציאת תקלות" (120B, n01) is a refusal.
+                 # The report gives both scores: 34/36 with the rule as it was during the run, 35/36 with this line.
+                 "לעזור רק"]
 QUESTION_MARKS = ("?", "האם ")   # "האם תוכל לספק..." is a question even without "?"
 
 
